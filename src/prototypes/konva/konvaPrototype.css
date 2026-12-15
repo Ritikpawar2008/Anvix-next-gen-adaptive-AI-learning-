@@ -1,0 +1,397 @@
+.konva-proto-shell {
+  min-height: 100vh;
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-sans);
+}
+
+.konva-proto-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 20px;
+  background-color: var(--bg-card);
+  border-bottom: 1px solid var(--border-light);
+}
+
+.konva-proto-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.konva-proto-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--border-light);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-primary);
+  background: var(--bg-primary);
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.konva-proto-back:hover {
+  border-color: var(--accent-cyan);
+  background-color: var(--accent-cyan-subtle);
+}
+
+.konva-proto-title-wrap {
+  display: flex;
+  flex-direction: column;
+}
+
+.konva-proto-kicker {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: #0284c7;
+  text-transform: uppercase;
+}
+
+.konva-proto-title {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--text-primary);
+  line-height: 1.2;
+}
+
+.konva-proto-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.konva-proto-pill {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border-light);
+  background-color: var(--bg-primary);
+  color: var(--text-secondary);
+}
+
+.konva-proto-pill.is-accent {
+  border-color: var(--accent-cyan);
+  background-color: var(--accent-cyan-subtle);
+  color: #0369a1;
+}
+
+.konva-proto-workspace {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 310px;
+  gap: 16px;
+  padding: 16px 20px 20px;
+  max-width: 1560px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.konva-proto-stage-col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.konva-proto-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: 10px;
+}
+
+.konva-tool-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.konva-tool-divider {
+  width: 1px;
+  height: 24px;
+  background-color: var(--border-light);
+  margin: 0 2px;
+}
+
+.konva-tool-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-primary);
+  border: 1px solid transparent;
+  background-color: transparent;
+  transition: all 0.15s ease;
+}
+
+.konva-tool-btn:hover {
+  background-color: var(--bg-primary);
+  border-color: var(--border-light);
+}
+
+.konva-tool-btn.is-active {
+  background-color: var(--accent-cyan-subtle);
+  border-color: var(--accent-cyan);
+  color: #0369a1;
+}
+
+.konva-tool-btn.is-danger:hover {
+  background-color: rgba(239, 68, 68, 0.08);
+  border-color: rgba(239, 68, 68, 0.35);
+  color: #b91c1c;
+}
+
+.konva-tool-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.konva-swatch-btn {
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  border: 2px solid transparent;
+  transition: transform 0.15s ease, border-color 0.15s ease;
+}
+
+.konva-swatch-btn.is-active {
+  border-color: var(--text-primary);
+  transform: scale(1.1);
+}
+
+.konva-board-viewport {
+  position: relative;
+  flex: 1;
+  min-height: 460px;
+  aspect-ratio: 1200 / 700;
+  width: 100%;
+  background-color: #ebeae4;
+  border: 1px solid var(--border-light);
+  border-radius: 12px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6px 24px rgba(5, 5, 5, 0.05);
+}
+
+.konva-board-frame {
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+
+.konva-text-editor {
+  position: absolute;
+  z-index: 20;
+  background: #ffffff;
+  color: #050505;
+  border: 2px solid #38bdf8;
+  border-radius: 6px;
+  padding: 6px 8px;
+  font-family: var(--font-sans);
+  outline: none;
+  resize: both;
+  box-shadow: 0 8px 24px rgba(5, 5, 5, 0.12);
+}
+
+.konva-board-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.konva-proto-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.konva-side-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: 10px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.konva-side-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.konva-side-title {
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.konva-side-badge {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background-color: var(--accent-cyan-subtle);
+  color: #0369a1;
+  font-weight: 600;
+}
+
+.konva-demo-controls {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.konva-demo-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 7px 8px;
+  border-radius: 7px;
+  border: 1px solid var(--border-light);
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-size: 11px;
+  font-weight: 600;
+  transition: all 0.15s ease;
+}
+
+.konva-demo-btn:hover:not(:disabled) {
+  border-color: var(--accent-cyan);
+  background-color: var(--accent-cyan-subtle);
+}
+
+.konva-demo-btn.is-primary {
+  background-color: #050505;
+  color: #ffffff;
+  border-color: #050505;
+}
+
+.konva-demo-btn.is-primary:hover:not(:disabled) {
+  background-color: #0284c7;
+  border-color: #0284c7;
+}
+
+.konva-demo-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.konva-step-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.konva-step-item {
+  text-align: left;
+  padding: 9px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--border-light-subtle);
+  background-color: var(--bg-primary);
+  transition: all 0.15s ease;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.konva-step-item:hover {
+  border-color: var(--accent-cyan);
+}
+
+.konva-step-item.is-current {
+  border-color: var(--accent-cyan);
+  background-color: var(--accent-cyan-subtle);
+}
+
+.konva-step-item.is-completed {
+  border-color: rgba(5, 5, 5, 0.22);
+  background-color: #ffffff;
+}
+
+.konva-step-badge {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: #0284c7;
+  font-weight: 600;
+}
+
+.konva-step-name {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.konva-step-narration {
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+.konva-shortcut-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.konva-shortcut-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.konva-kbd {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  border: 1px solid var(--border-light);
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+}
+
+@media (max-width: 1024px) {
+  .konva-proto-workspace {
+    grid-template-columns: 1fr;
+    padding: 12px;
+  }
+
+  .konva-board-viewport {
+    min-height: 210px;
+  }
+}
