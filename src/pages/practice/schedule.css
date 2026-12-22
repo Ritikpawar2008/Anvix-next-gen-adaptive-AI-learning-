@@ -1,0 +1,48 @@
+.academic-week,
+.scenario-picks {
+  margin: 16px 0;
+  display: grid;
+  gap: 10px;
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  color: var(--text-primary);
+}
+.academic-week {
+  padding: 16px 20px;
+  border-left: 3px solid var(--accent-cyan);
+  background: var(--accent-cyan-glow);
+  border-radius: 12px;
+}
+.academic-week div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.academic-week small,
+.scenario-picks small {
+  color: var(--text-secondary);
+  display: block;
+}
+.academic-week :is(a, button) {
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  font-weight: 600;
+}
+.lab .scenario-picks button:has(small) {
+  display: grid;
+  justify-items: start;
+  justify-content: start;
+  text-align: left;
+  height: auto;
+  white-space: normal;
+  padding: 14px;
+  gap: 5px;
+  font-weight: 400;
+}
+.lab .scenario-picks button:has(small):hover {
+  background: var(--accent-cyan-glow);
+}

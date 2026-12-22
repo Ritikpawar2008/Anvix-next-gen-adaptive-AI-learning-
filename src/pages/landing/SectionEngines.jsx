@@ -1,56 +1,76 @@
-import React, { useState } from 'react';
-import { Brain, FileText, Play, Layers, CheckSquare, ArrowUpRight } from 'lucide-react';
+import { useState } from 'react';
+import { Brain, ScanText, Play, Layers, LayoutDashboard, ArrowUpRight } from 'lucide-react';
 
 const ENGINES = [
   {
     num: '01',
-    title: 'LEARNING TWIN',
-    tagline: 'Learns how you learn.',
+    title: 'LEARNING TWIN CORE',
+    tagline: 'Builds context from your learning activity.',
     summary:
-      'A personal neurological digital twin that maps your comprehension velocity, concept decay curves, and prerequisite dependencies across every discipline.',
-    specs: ['Real-time cognitive telemetry', 'Prerequisite gap auto-isolation', 'Subconscious decay tracking'],
-    schematic: 'TWIN_STATE { decay_rate: 0.041, retention_half_life: 14.2d, cognitive_load: 42% }',
+      'Maintains your evolving learning profile using saved evidence, subject progress, strengths, weak areas, and editable preferences so recommendations adjust as you learn.',
+    specs: [
+      'Stores versioned learning preferences and domains',
+      'Tracks recorded strengths and attention areas',
+      'Connects Mentor, Notes, and Practice Lab signals',
+    ],
+    schematic: 'Evidence + Subject Progress + Preferences -> Adaptive Recommendations',
     icon: Brain,
   },
   {
     num: '02',
-    title: 'SMART NOTES',
-    tagline: 'Turn handwritten knowledge into intelligent study material.',
+    title: 'MULTIMODAL OCR ENGINE',
+    tagline: 'Turns supported study material into usable text.',
     summary:
-      'Drop photographed scribbles, tablet sketches, or messy whiteboard equations. ANVIX reconstructs them into interactive vector diagrams, verified proofs, and dynamic flash simulations.',
-    specs: ['Handwritten LaTeX synthesis', 'Dynamic OCR vectorization', 'Auto-generated counter-proofs'],
-    schematic: 'OCR_SYNTHESIS: \\oint E \\cdot dl = -d\\Phi_B / dt -> VECTOR GRAPH COMPILED',
-    icon: FileText,
+      'Extracts text from supported document and syllabus uploads inside Notes & Study so your academic material can ground summaries, study guides, and flashcards.',
+    specs: [
+      'Supports academic document and syllabus uploads',
+      'Text extraction and OCR where supported',
+      'Feeds extracted content into review and study tools',
+    ],
+    schematic: 'Supported Uploads -> Text Extraction / OCR -> Summaries & Flashcards',
+    icon: ScanText,
   },
   {
     num: '03',
-    title: 'SCENARIO & SIMULATION',
-    tagline: "Don't just answer. Prove you understand.",
+    title: 'INTERACTIVE SCENARIO SIMULATOR',
+    tagline: 'Practise decisions in realistic contexts.',
     summary:
-      'Escape the passivity of multiple-choice tests. Step into live simulated environments where you control variables, break physical laws, debug memory leaks, and stress-test systems.',
-    specs: ['Physics & silicon sandboxes', 'Edge-case stress testing', 'Failure-mode feedback loops'],
-    schematic: 'SIM_ENV: KERNEL_PANIC_INJECTED -> USER_REASONING_RECOVERY_ENGAGED',
+      'Generates structured real-world scenarios and interactive parameter explorations inside Practice Lab and Mentor labs so learners test how concepts behave under changing inputs.',
+    specs: [
+      'System-generated scenario practice in Practice Lab',
+      'Interactive parameter models where supported',
+      'Feedback tied back to concept understanding',
+    ],
+    schematic: 'Scenario Inputs + Learner Decisions -> Evaluation & Feedback',
     icon: Play,
   },
   {
     num: '04',
-    title: 'VISUAL AI & 3D',
-    tagline: "See what you're learning.",
+    title: 'VISUAL 3D CANVAS',
+    tagline: 'Pairs visual explanations with interactive geometry.',
     summary:
-      'Instant spatial representations of abstract mathematics, quantum mechanics, organic molecules, and distributed cloud topologies. Rotate, slice, and interact with complex geometries.',
-    specs: ['Spatial 3D geometric projections', 'Volumetric tensor visualizer', 'Wavefunction collapse rendering'],
-    schematic: '3D_TOPOLOGY: RIEMANNIAN_MANIFOLD { curvature: +0.72, geodesics: 128 }',
+      'Combines an interactive Fabric.js whiteboard, structured educational diagrams, mathematical graphs, 3D visual models where supported, and retrieved educational reference images where needed.',
+    specs: [
+      'Fabric.js whiteboard with annotations and continuous sections',
+      'Subject-appropriate diagrams, math plots, and supported 3D views',
+      'Educational image retrieval with attribution where available',
+    ],
+    schematic: 'Visual Plan -> Diagram / Graph / 3D / Reference -> Fabric.js Board',
     icon: Layers,
   },
   {
     num: '05',
-    title: 'LOGIC & ANSWER EVALUATOR',
-    tagline: 'Understand the quality of your reasoning.',
+    title: 'LOGIC DASHBOARD',
+    tagline: 'Brings progress, evaluations, and review into focus.',
     summary:
-      'ANVIX scores the logical architecture of your response, identifying hidden assumptions, fallacious inferences, and semantic ambiguities before validating the conclusion.',
-    specs: ['Deductive validity parsing', 'Hidden bias identification', 'Mathematical proof step verification'],
-    schematic: 'LOGIC_GRAPH: PREMISE_1 [VALID] -> STEP_2 [LEAP DETECTED] -> CONCLUSION',
-    icon: CheckSquare,
+      'Unifies assessment scoring, evaluation history, topic progress, and upcoming attention items so students can clearly see what they have completed and what needs review.',
+    specs: [
+      'Summarizes tracked topics and attention areas',
+      'Displays assessment history and evaluation feedback',
+      'Surfaces next suggested actions from saved records',
+    ],
+    schematic: 'Evaluations + History + Topic Signals -> Actionable Learner View',
+    icon: LayoutDashboard,
   },
 ];
 
@@ -63,32 +83,33 @@ export default function SectionEngines() {
         {/* Editorial Subheader */}
         <div className="section-meta-header">
           <div className="meta-tag">
-            <span className="meta-index">SECTION 04</span>
+            <span className="meta-index">SECTION 05</span>
             <span className="meta-bar">/</span>
-            <span className="meta-title">MODULAR ARCHITECTURE</span>
+            <span className="meta-title">FIVE INTEGRATED ENGINES</span>
           </div>
-          <div className="meta-date">5 INTELLIGENT ENGINES</div>
+          <div className="meta-date">CORE PLATFORM ARCHITECTURE</div>
         </div>
 
         <div className="engines-hero-title-row">
           <h2 className="editorial-huge-title">
             Five engines.<br />
-            <span className="highlight-text-editorial">One unified intelligence.</span>
+            <span className="highlight-text-editorial">One learning platform.</span>
           </h2>
           <p className="editorial-lead-para">
-            Traditional platforms patch together disconnected tools. ANVIX operates
-            five specialized cognitive engines working in seamless synchrony.
+            ANVIX brings five integrated learning engines together inside one authenticated
+            application — connecting your profile, study material, visual explanations, practice
+            scenarios, and progress tracking.
           </p>
         </div>
 
-        {/* 5 Editorial Cards with thin borders and expansion effects */}
+        {/* 5 Editorial Cards */}
         <div className="engines-accordion-grid">
           {ENGINES.map((engine, idx) => {
             const Icon = engine.icon;
             const isHovered = activeEngine === idx;
             return (
               <div
-                key={idx}
+                key={engine.num}
                 className={`engine-card ${isHovered ? 'is-expanded' : ''}`}
                 onMouseEnter={() => setActiveEngine(idx)}
                 onClick={() => setActiveEngine(idx)}
@@ -103,14 +124,13 @@ export default function SectionEngines() {
 
                 <div className="engine-card-body">
                   <h3 className="engine-card-title">{engine.title}</h3>
-                  <div className="engine-card-tagline">“{engine.tagline}”</div>
+                  <div className="engine-card-tagline">&ldquo;{engine.tagline}&rdquo;</div>
                   <p className="engine-card-summary">{engine.summary}</p>
 
-                  {/* Expanded Blueprint Schematic */}
                   <div className="engine-schematic-drawer">
                     <div className="schematic-specs-list">
-                      {engine.specs.map((spec, sIdx) => (
-                        <div key={sIdx} className="spec-row">
+                      {engine.specs.map((spec) => (
+                        <div key={spec} className="spec-row">
                           <span className="spec-bullet">■</span>
                           <span className="spec-text">{spec}</span>
                         </div>
@@ -118,14 +138,14 @@ export default function SectionEngines() {
                     </div>
 
                     <div className="schematic-code-box">
-                      <span className="schematic-label">INTERNAL TELEMETRY:</span>
+                      <span className="schematic-label">PLATFORM FLOW:</span>
                       <code>{engine.schematic}</code>
                     </div>
                   </div>
                 </div>
 
                 <div className="engine-card-footer">
-                  <span className="engine-status-text">ACTIVE COGNITIVE SUBSYSTEM</span>
+                  <span className="engine-status-text">INTEGRATED LEARNING ENGINE</span>
                   <div className="engine-foot-indicator" />
                 </div>
               </div>

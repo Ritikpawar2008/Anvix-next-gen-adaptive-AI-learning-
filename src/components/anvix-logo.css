@@ -1,0 +1,103 @@
+.anvix-logo {
+  display: block;
+  flex-shrink: 0;
+  max-width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* Dark ink for light backgrounds */
+.anvix-logo--dark {
+  --logo-primary: #05070A;
+  --logo-sliver: #64748B;
+  --logo-spark: #05070A;
+  --logo-tagline: #555555;
+}
+
+/* Light ink for dark backgrounds */
+.anvix-logo--light {
+  --logo-primary: #FFFFFF;
+  --logo-sliver: #94A3B8;
+  --logo-spark: #FFFFFF;
+  --logo-tagline: #94A3B8;
+}
+
+/* Single-color monochrome inheriting parent CSS color */
+.anvix-logo--mono {
+  --logo-primary: currentColor;
+  --logo-sliver: currentColor;
+  --logo-spark: currentColor;
+  --logo-tagline: currentColor;
+}
+
+/* Auto-adapts to ANVIX workspace Light / Dark theme */
+.anvix-logo--auto {
+  --logo-primary: #05070A;
+  --logo-sliver: #64748B;
+  --logo-spark: #05070A;
+  --logo-tagline: #555555;
+}
+
+.workspace[data-theme='Dark'] .anvix-logo--auto {
+  --logo-primary: #FFFFFF;
+  --logo-sliver: #94A3B8;
+  --logo-spark: #FFFFFF;
+  --logo-tagline: #94A3B8;
+}
+
+.anvix-logo-primary {
+  fill: var(--logo-primary);
+}
+
+.anvix-logo-sliver {
+  fill: var(--logo-sliver);
+}
+
+.anvix-logo-spark {
+  fill: var(--logo-spark);
+}
+
+.anvix-logo-tagline {
+  fill: var(--logo-tagline);
+}
+
+/* Consistent contextual sizing across surfaces */
+.anvix-rail-logo {
+  width: 44px;
+  height: 44px;
+}
+
+.anvix-header-logo {
+  height: 30px;
+  width: auto;
+}
+
+.anvix-orbit-logo {
+  width: 148px;
+  height: auto;
+}
+
+.anvix-auth-logo {
+  height: 36px;
+  width: auto;
+}
+
+.anvix-auth-core-logo {
+  width: 100%;
+  height: auto;
+}
+
+.anvix-reset-logo {
+  height: 32px;
+  width: auto;
+  margin-bottom: 14px;
+}
+
+@media (max-width: 680px) {
+  .anvix-auth-logo {
+    height: 30px;
+  }
+  .anvix-header-logo {
+    height: 26px;
+  }
+}

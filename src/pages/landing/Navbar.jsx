@@ -1,7 +1,19 @@
-import React, { useState, useEffect } from 'react';
-import { Search, Menu, X, ArrowUpRight, ArrowRight, BookOpen, Cpu, Sparkles, Compass } from 'lucide-react';
+import { useState, useEffect } from 'react';
+import { Link } from 'react-router';
+import { Search, Menu, X, ArrowUpRight, ArrowRight } from 'lucide-react';
+import { useAuth } from '../../auth/AuthContext';
+import AnvixLogo from '../../components/AnvixLogo';
 
-export default function Navbar({ onOpenCta }) {
+const SEARCH_ITEMS = [
+  { title: 'About ANVIX — Problem & Approach', cat: 'Section 02', id: '#about-anvix' },
+  { title: 'Our Intelligence — Twin, Mentor & Visuals', cat: 'Section 03', id: '#intelligence' },
+  { title: 'Learning Experience — Notes, Practice & Labs', cat: 'Section 04', id: '#experience' },
+  { title: 'Start Learning — Get Started', cat: 'Section 05', id: '#final-cta' },
+  { title: 'Capstone Project & Our Team', cat: 'Footer', id: '#about-team' },
+];
+
+export default function Navbar() {
+  const { session } = useAuth();
   const [scrolled, setScrolled] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -15,68 +27,90 @@ export default function Navbar({ onOpenCta }) {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  const searchResults = [
-    { title: 'Von Neumann Architecture & CPU Execution', cat: 'Computer Science', id: '#experience' },
-    { title: 'Multivariate Calculus & Gradient Flow', cat: 'Mathematics', id: '#multimodal' },
-    { title: 'Adaptive Cognitive Twin Modeling', cat: 'ANVIX Core', id: '#digital-twin' },
-    { title: 'Spaced Repetition & Retention Vectors', cat: 'Pedagogy', id: '#adaptive' },
-  ].filter(item => item.title.toLowerCase().includes(searchQuery.toLowerCase()) || item.cat.toLowerCase().includes(searchQuery.toLowerCase()));
+  useEffect(() => {
+    if (!searchOpen && !menuOpen) return;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setSearchOpen(false);
+        setMenuOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [searchOpen, menuOpen]);
+
+  const searchResults = SEARCH_ITEMS.filter(
+    (item) =>
+      item.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      item.cat.toLowerCase().includes(searchQuery.toLowerCase())
+  );
 
   return (
     <>
       <header className={`anvix-nav ${scrolled ? 'is-scrolled' : ''}`}>
         <div className="nav-container">
-          {/* Brand Logo */}
-          <a href="#" className="nav-brand" aria-label="ANVIX - Your Adaptive Learning Twin">
-            <img
-              src={scrolled ? "/anvix-logo-dark.png" : "/anvix-logo-light.png"}
-              alt="ANVIX - Your Adaptive Learning Twin"
+          <a href="#hero" className="nav-brand" aria-label="ANVIX - Your Adaptive Learning Twin">
+            <AnvixLogo
+              variant={scrolled ? 'dark' : 'light'}
+              showTagline
+              decorative
               className="anvix-nav-logo"
             />
           </a>
 
-          {/* Desktop Navigation Links */}
-          <nav className="nav-links hide-mobile">
-            <a href="#problem" className="nav-link">
+          <nav className="nav-links hide-mobile" aria-label="Primary navigation">
+            <a href="#hero" className="nav-link">
               <span className="link-num">01</span>
-              <span>Learn</span>
+              <span>Home</span>
+            </a>
+            <a href="#about-anvix" className="nav-link">
+              <span className="link-num">02</span>
+              <span>About</span>
+            </a>
+            <a href="#intelligence" className="nav-link">
+              <span className="link-num">03</span>
+              <span>Intelligence</span>
             </a>
             <a href="#experience" className="nav-link">
-              <span className="link-num">02</span>
-              <span>Experience</span>
-            </a>
-            <a href="#engines" className="nav-link">
-              <span className="link-num">03</span>
-              <span>Technology</span>
-            </a>
-            <a href="#digital-twin" className="nav-link">
               <span className="link-num">04</span>
-              <span>About</span>
+              <span>Experience</span>
             </a>
           </nav>
 
-          {/* Action Buttons */}
           <div className="nav-actions">
             <button
               type="button"
               className="nav-icon-btn"
               onClick={() => setSearchOpen(true)}
-              aria-label="Search topics"
-              title="Search knowledge graph"
+              aria-label="Search sections"
+              title="Search page sections"
             >
               <Search size={17} strokeWidth={1.75} />
             </button>
 
-            <a href="#final-cta" className="nav-cta-btn hide-mobile">
-              <span>Start Learning</span>
-              <ArrowRight size={14} className="cta-arrow" />
-            </a>
+            {session ? (
+              <Link to="/dashboard" className="nav-cta-btn hide-mobile">
+                <span>Dashboard</span>
+                <ArrowRight size={14} className="cta-arrow" />
+              </Link>
+            ) : (
+              <>
+                <Link to="/login" className="nav-login-btn hide-mobile">
+                  <span>Login</span>
+                </Link>
+                <Link to="/signup" className="nav-cta-btn hide-mobile">
+                  <span>Sign Up</span>
+                  <ArrowRight size={14} className="cta-arrow" />
+                </Link>
+              </>
+            )}
 
             <button
               type="button"
               className="nav-menu-toggle"
               onClick={() => setMenuOpen(!menuOpen)}
               aria-label="Open navigation menu"
+              aria-expanded={menuOpen}
             >
               {menuOpen ? <X size={19} /> : <Menu size={19} />}
             </button>
@@ -84,16 +118,21 @@ export default function Navbar({ onOpenCta }) {
         </div>
       </header>
 
-      {/* Interactive Search Modal */}
       {searchOpen && (
         <div className="anvix-modal-backdrop" onClick={() => setSearchOpen(false)}>
-          <div className="anvix-search-dialog" onClick={(e) => e.stopPropagation()}>
+          <div
+            className="anvix-search-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Search ANVIX sections"
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="search-dialog-header">
               <Search size={18} className="search-dialog-icon" />
               <input
                 type="text"
                 autoFocus
-                placeholder="Query knowledge base (e.g. CPU instruction cycle, calculus)..."
+                placeholder="Jump to a section (e.g. Intelligence, Experience, Team)..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="search-dialog-input"
@@ -102,17 +141,18 @@ export default function Navbar({ onOpenCta }) {
                 type="button"
                 className="search-dialog-close"
                 onClick={() => setSearchOpen(false)}
+                aria-label="Close search"
               >
                 <kbd>ESC</kbd>
               </button>
             </div>
 
             <div className="search-dialog-body">
-              <div className="search-group-label">SYSTEM CONCEPTS</div>
+              <div className="search-group-label">PAGE SECTIONS</div>
               <div className="search-results-list">
-                {searchResults.map((res, i) => (
+                {searchResults.map((res) => (
                   <a
-                    key={i}
+                    key={res.id}
                     href={res.id}
                     className="search-result-item"
                     onClick={() => setSearchOpen(false)}
@@ -125,7 +165,7 @@ export default function Navbar({ onOpenCta }) {
                   </a>
                 ))}
                 {searchResults.length === 0 && (
-                  <div className="search-empty">No direct match. ANVIX twin will synthesize topic on launch.</div>
+                  <div className="search-empty">No matching section found on this page.</div>
                 )}
               </div>
             </div>
@@ -133,46 +173,61 @@ export default function Navbar({ onOpenCta }) {
         </div>
       )}
 
-      {/* Slide-over Mobile/Editorial Drawer */}
       {menuOpen && (
         <div className="nav-drawer-overlay" onClick={() => setMenuOpen(false)}>
-          <div className="nav-drawer-sheet" onClick={(e) => e.stopPropagation()}>
+          <div
+            className="nav-drawer-sheet"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Navigation menu"
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="drawer-header">
               <div className="drawer-brand">ANVIX PLATFORM</div>
-              <button className="drawer-close" onClick={() => setMenuOpen(false)}>
+              <button
+                type="button"
+                className="drawer-close"
+                onClick={() => setMenuOpen(false)}
+                aria-label="Close menu"
+              >
                 <X size={20} />
               </button>
             </div>
             <div className="drawer-nav">
-              <a href="#problem" onClick={() => setMenuOpen(false)}>
-                <span>01</span> Learn Differently
+              <a href="#hero" onClick={() => setMenuOpen(false)}>
+                <span>01</span> Home
               </a>
-              <a href="#digital-twin" onClick={() => setMenuOpen(false)}>
-                <span>02</span> Learning Twin
+              <a href="#about-anvix" onClick={() => setMenuOpen(false)}>
+                <span>02</span> About ANVIX
               </a>
-              <a href="#how-it-teaches" onClick={() => setMenuOpen(false)}>
-                <span>03</span> Pedagogical Flow
-              </a>
-              <a href="#engines" onClick={() => setMenuOpen(false)}>
-                <span>04</span> 5 Intelligent Engines
+              <a href="#intelligence" onClick={() => setMenuOpen(false)}>
+                <span>03</span> Our Intelligence
               </a>
               <a href="#experience" onClick={() => setMenuOpen(false)}>
-                <span>05</span> CPU Experience Demo
+                <span>04</span> Learning Experience
               </a>
-              <a href="#multimodal" onClick={() => setMenuOpen(false)}>
-                <span>06</span> Multimodal Matrix
-              </a>
-              <a href="#adaptive" onClick={() => setMenuOpen(false)}>
-                <span>07</span> Adaptive Timeline
+              <a href="#about-team" onClick={() => setMenuOpen(false)}>
+                <span>05</span> Team &amp; Project
               </a>
             </div>
             <div className="drawer-footer">
-              <a href="#final-cta" className="drawer-cta" onClick={() => setMenuOpen(false)}>
-                Start Learning Now →
-              </a>
+              {session ? (
+                <Link to="/dashboard" className="drawer-cta" onClick={() => setMenuOpen(false)}>
+                  Open Dashboard →
+                </Link>
+              ) : (
+                <>
+                  <Link to="/login" className="drawer-cta" onClick={() => setMenuOpen(false)}>
+                    Login to ANVIX →
+                  </Link>
+                  <Link to="/signup" className="drawer-cta-secondary" onClick={() => setMenuOpen(false)}>
+                    Create Account (Sign Up)
+                  </Link>
+                </>
+              )}
               <div className="drawer-meta">
-                <span>STATUS: OPERATIONAL</span>
-                <span>SYSTEM ARCH: v2.4</span>
+                <span>ANVIX PLATFORM</span>
+                <span>MSBTE CAPSTONE</span>
               </div>
             </div>
           </div>

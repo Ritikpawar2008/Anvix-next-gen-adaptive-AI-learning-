@@ -1,81 +1,82 @@
-import React, { useState } from 'react';
-import { ArrowDown, MessageSquare, Brain, Lightbulb, Eye, Code, CheckCircle, RefreshCcw } from 'lucide-react';
+import { useState } from 'react';
+import { ArrowDown, Globe, Sliders, MessageSquare, Volume2, PenTool, RefreshCcw, History } from 'lucide-react';
 
-const TEACHING_STAGES = [
+const MENTOR_CAPABILITIES = [
   {
     step: '01',
-    name: 'ASK',
-    tagline: 'Student inquiry or autonomous friction trigger',
-    icon: MessageSquare,
-    action: 'Learner types, speaks, or uploads a handwritten sketch',
+    name: 'LANGUAGES',
+    tagline: 'Learn in English, Hindi, or Hinglish',
+    icon: Globe,
+    action: 'Choose your preferred teaching language in Profile & Settings or inside Mentor',
     twinResponse:
-      'ANVIX intercepts the raw query and captures not just words, but latency, hesitancy markers, and contextual intent.',
-    visualSim: 'RAW QUERY: "Why does branch misprediction flush the entire CPU pipeline?"',
+      'Explanations, captions, and supported voice narration adapt to English, Hindi, or Hinglish while keeping technical terminology clear.',
+    visualSim: 'LANGUAGE: English | Hindi (Devanagari) | Hinglish',
   },
   {
     step: '02',
-    name: 'UNDERSTAND',
-    tagline: 'Cognitive state & mental model gap mapping',
-    icon: Brain,
-    action: 'The Twin references your semantic knowledge graph',
+    name: 'TEACHING MODES',
+    tagline: 'Four modes matched to what you need right now',
+    icon: Sliders,
+    action: 'Switch between Learn, Quick Doubt, Practice, and Revision',
     twinResponse:
-      'Detects you already master basic pipelining (Fetch/Decode/Execute), but conflate superscalar speculation with out-of-order retirement.',
-    visualSim: 'DIAGNOSTIC: Missing link identified at speculative register state rollback.',
+      'Use Learn for structured lessons, Quick Doubt for fast clarification, Practice for guided application, and Revision to reinforce earlier topics.',
+    visualSim: 'MODES: Learn · Quick Doubt · Practice · Revision',
   },
   {
     step: '03',
-    name: 'EXPLAIN',
-    tagline: 'Multi-layered Socratic conceptual deconstruction',
-    icon: Lightbulb,
-    action: 'Synthesizes an intuitive analogy rooted in your interests',
+    name: 'PERSONALIZED EXPLANATIONS',
+    tagline: 'Built around your level and saved learning context',
+    icon: MessageSquare,
+    action: 'Ask any topic in your own words at your own pace',
     twinResponse:
-      'Explains using a physical assembly line metaphor before diving into silicon micro-architecture, avoiding cognitive overload.',
-    visualSim: 'EXPLANATION: "Imagine a chef plating 10 dishes based on a guess of who sits next..."',
+      'ANVIX reads your profile preferences, learning domains, and conversation context to frame relatable explanations instead of rigid lectures.',
+    visualSim: 'CONTEXT: Level + Preferred Language + Active Lesson History',
   },
   {
     step: '04',
-    name: 'VISUALIZE',
-    tagline: 'Real-time interactive 3D & schematic rendering',
-    icon: Eye,
-    action: 'Spins up an interactive simulation sandbox',
+    name: 'VOICE TEACHING',
+    tagline: 'Audio narration synchronized with captions and controls',
+    icon: Volume2,
+    action: 'Play, pause, resume, replay, adjust playback speed, or interrupt',
     twinResponse:
-      'Renders an animated pipeline showing the Program Counter jumping, invalid instructions in flight, and the flush penalty clock cycles.',
-    visualSim: 'SIMULATION RENDERED: Pipeline Depth = 14 stages; Penalty = 14 lost clock cycles.',
+      'Narration pairs spoken explanations with synchronized captions so you can listen naturally and pause whenever you want to inspect the board.',
+    visualSim: 'CONTROLS: Play · Pause · Resume · Replay · Speed · Interrupt',
   },
   {
     step: '05',
-    name: 'PRACTICE',
-    tagline: 'Counter-factual challenge & edge-case scenario',
-    icon: Code,
-    action: 'Presents a targeted simulation challenge',
+    name: 'VISUAL WHITEBOARD',
+    tagline: 'Interactive explanations rendered on a Fabric.js board',
+    icon: PenTool,
+    action: 'Diagrams, graphs, annotations, and highlights appear alongside narration',
     twinResponse:
-      'Asks: "If we replace the 2-bit saturating branch predictor with a gshare predictor, what happens to our tight loop penalty?"',
-    visualSim: 'CHALLENGE: Write the predictor transition table for alternating T/NT sequence.',
+      'Structured visual commands render diagrams, callouts, labels, and supported reference images on continuous whiteboard sections.',
+    visualSim: 'WHITEBOARD: Fabric.js Canvas · Annotations · Continuous Sections',
   },
   {
     step: '06',
-    name: 'EVALUATE',
-    tagline: 'Multi-dimensional reasoning quality critique',
-    icon: CheckCircle,
-    action: 'Deep logical synthesis rather than binary scoring',
+    name: 'FOLLOW-UPS',
+    tagline: 'Keep the conversation moving without losing context',
+    icon: RefreshCcw,
+    action: 'Ask follow-up questions directly on top of the current lesson',
     twinResponse:
-      'Evaluates your underlying deduction path. Points out subtle race conditions in your reasoning without punitive grading.',
-    visualSim: 'CRITIQUE: "Your logic holds for branch target buffers, but ignores alias pollution in history tables."',
+      'Follow-ups stay grounded in the active conversation and existing visual sections instead of restarting the lesson or wiping the board.',
+    visualSim: 'FLOW: Question -> Follow-Up -> Existing Board Preserved',
   },
   {
     step: '07',
-    name: 'ADAPT',
-    tagline: 'Dynamic Twin recalibration & spaced schedule',
-    icon: RefreshCcw,
-    action: 'Updates your cognitive twin neural weights',
+    name: 'CONTINUITY',
+    tagline: 'Lesson history saved for return visits and revision',
+    icon: History,
+    action: 'Revisit past conversations and continue learning at your own pace',
     twinResponse:
-      'Updates your CPU Mastery index to 84%. Dynamically schedules a 90-second micro-scenario for Thursday morning to solidify long-term retention.',
-    visualSim: 'RETENTION SCHEDULED: Next targeted prompt in 48 hours. Mastery +12%.',
+      'Authenticated sessions persist Mentor conversations and whiteboard state so learners can pick up where they left off across visits.',
+    visualSim: 'PERSISTENCE: Lesson History · Saved Sections · Self-Paced Return',
   },
 ];
 
 export default function SectionHowItTeaches() {
   const [activeStage, setActiveStage] = useState(0);
+  const current = MENTOR_CAPABILITIES[activeStage];
 
   return (
     <section className="section-how-teaches" id="how-it-teaches">
@@ -83,35 +84,34 @@ export default function SectionHowItTeaches() {
         {/* Editorial Subheader */}
         <div className="section-meta-header">
           <div className="meta-tag">
-            <span className="meta-index">SECTION 03</span>
+            <span className="meta-index">SECTION 04</span>
             <span className="meta-bar">/</span>
-            <span className="meta-title">THE PEDAGOGICAL PIPELINE</span>
+            <span className="meta-title">AI MENTOR</span>
           </div>
-          <div className="meta-date">SOCRATIC METHOD v2.4</div>
+          <div className="meta-date">A TEACHER THAT ADAPTS</div>
         </div>
 
         <div className="how-headline-block">
           <h2 className="editorial-huge-title">
-            Not just an AI that answers.<br />
-            <span className="highlight-text-editorial">An AI that teaches.</span>
+            A mentor that<br />
+            <span className="highlight-text-editorial">adapts to you.</span>
           </h2>
           <p className="editorial-lead-para">
-            Standard AI terminates at answering the prompt. ANVIX initiates a 7-stage
-            pedagogical protocol that guides you from superficial recall to impenetrable
-            intuition.
+            Inside ANVIX AI Mentor, you can learn at your own pace with English, Hindi, or
+            Hinglish explanations, four teaching modes, voice narration, an interactive
+            whiteboard, contextual follow-ups, and saved lesson history.
           </p>
         </div>
 
-        {/* 7-Stage Flow Stepper & Interactive Stage Panel */}
+        {/* 7-Capability Interactive Stepper */}
         <div className="pedagogical-pipeline-wrapper">
-          {/* Stage Buttons Rail */}
           <div className="stages-nav-rail">
-            {TEACHING_STAGES.map((item, idx) => {
+            {MENTOR_CAPABILITIES.map((item, idx) => {
               const Icon = item.icon;
               const isActive = activeStage === idx;
               return (
                 <button
-                  key={idx}
+                  key={item.step}
                   type="button"
                   className={`stage-nav-item ${isActive ? 'is-active' : ''}`}
                   onClick={() => setActiveStage(idx)}
@@ -121,7 +121,7 @@ export default function SectionHowItTeaches() {
                     <Icon size={15} className="stage-icon" />
                   </div>
                   <div className="stage-nav-name">{item.name}</div>
-                  {idx < TEACHING_STAGES.length - 1 && (
+                  {idx < MENTOR_CAPABILITIES.length - 1 && (
                     <div className="stage-nav-connector">
                       <ArrowDown size={13} className="stage-down-arrow" />
                     </div>
@@ -131,34 +131,33 @@ export default function SectionHowItTeaches() {
             })}
           </div>
 
-          {/* Active Stage Deep Dive Display */}
+          {/* Active Capability Deep Dive */}
           <div className="stage-deep-panel">
             <div className="stage-panel-header">
               <div className="stage-badge">
                 <span className="stage-badge-indicator" />
-                <span>PHASE {TEACHING_STAGES[activeStage].step} OF 07</span>
+                <span>CAPABILITY {current.step} OF 07</span>
               </div>
-              <div className="stage-header-id">ANVIX PEDAGOGY PROTOCOL</div>
+              <div className="stage-header-id">ANVIX AI MENTOR</div>
             </div>
 
             <div className="stage-panel-body">
               <div className="stage-title-wrap">
-                <h3 className="stage-active-name">{TEACHING_STAGES[activeStage].name}</h3>
-                <p className="stage-active-tagline">{TEACHING_STAGES[activeStage].tagline}</p>
+                <h3 className="stage-active-name">{current.name}</h3>
+                <p className="stage-active-tagline">{current.tagline}</p>
               </div>
 
               <div className="stage-detail-grid">
                 <div className="stage-detail-card">
-                  <span className="detail-k">PROTOCOL ACTION</span>
-                  <p className="detail-v">{TEACHING_STAGES[activeStage].action}</p>
+                  <span className="detail-k">WHAT YOU DO</span>
+                  <p className="detail-v">{current.action}</p>
                 </div>
                 <div className="stage-detail-card">
-                  <span className="detail-k">COGNITIVE TWIN BEHAVIOR</span>
-                  <p className="detail-v">{TEACHING_STAGES[activeStage].twinResponse}</p>
+                  <span className="detail-k">HOW AI MENTOR RESPONDS</span>
+                  <p className="detail-v">{current.twinResponse}</p>
                 </div>
               </div>
 
-              {/* Simulated Live System Output Terminal */}
               <div className="stage-terminal-sim">
                 <div className="terminal-bar">
                   <div className="terminal-dots">
@@ -166,15 +165,14 @@ export default function SectionHowItTeaches() {
                     <span className="dot dot-y" />
                     <span className="dot dot-g" />
                   </div>
-                  <span className="terminal-title">ANVIX_COGNITIVE_RUNNER :: EXECUTION TRACE</span>
-                  <span className="terminal-status">LIVE</span>
+                  <span className="terminal-title">ANVIX_MENTOR :: CAPABILITY OVERVIEW</span>
+                  <span className="terminal-status">INFO</span>
                 </div>
                 <div className="terminal-code">
-                  <span className="code-prefix">&gt;</span> {TEACHING_STAGES[activeStage].visualSim}
+                  <span className="code-prefix">&gt;</span> {current.visualSim}
                 </div>
               </div>
 
-              {/* Navigation controls */}
               <div className="stage-panel-footer">
                 <button
                   type="button"
@@ -182,18 +180,18 @@ export default function SectionHowItTeaches() {
                   onClick={() => setActiveStage(Math.max(0, activeStage - 1))}
                   className="stage-ctrl-btn"
                 >
-                  ← Previous Stage
+                  ← Previous
                 </button>
                 <div className="stage-counter">
-                  {activeStage + 1} / {TEACHING_STAGES.length}
+                  {activeStage + 1} / {MENTOR_CAPABILITIES.length}
                 </div>
                 <button
                   type="button"
-                  disabled={activeStage === TEACHING_STAGES.length - 1}
-                  onClick={() => setActiveStage(Math.min(TEACHING_STAGES.length - 1, activeStage + 1))}
+                  disabled={activeStage === MENTOR_CAPABILITIES.length - 1}
+                  onClick={() => setActiveStage(Math.min(MENTOR_CAPABILITIES.length - 1, activeStage + 1))}
                   className="stage-ctrl-btn"
                 >
-                  Next Stage →
+                  Next →
                 </button>
               </div>
             </div>

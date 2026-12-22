@@ -1,10 +1,15 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
+import { Link } from 'react-router';
 import { ArrowRight, ChevronDown } from 'lucide-react';
+import { useAuth } from '../../auth/AuthContext';
 import HeroCanvas from './HeroCanvas';
 
 export default function HeroSection() {
+  const { session } = useAuth();
   const [mouseOffset, setMouseOffset] = useState({ x: 0, y: 0 });
   const [scrollFade, setScrollFade] = useState(0);
+
+  const startDestination = session ? '/dashboard' : '/login';
 
   useEffect(() => {
     const handleMouseMove = (e) => {
@@ -52,18 +57,20 @@ export default function HeroSection() {
           <span className="headline-line highlight-text">LIMITS<span className="headline-dot">.</span></span>
         </h1>
 
+        <p className="hero-supporting-heading">YOUR LEARNING. ADAPTED.</p>
+
         <p className="hero-subtext">
-          Meet <strong>ANVIX</strong> — an adaptive AI learning twin that understands
-          how you learn, teaches in real time, and evolves with you.
+          An intelligent learning platform that understands how you learn,
+          teaches the way you understand, and evolves with your progress.
         </p>
 
         <div className="hero-cta-group">
-          <a href="#final-cta" className="hero-primary-btn">
-            <span>Start Learning</span>
+          <Link to={startDestination} className="hero-primary-btn">
+            <span>{session ? 'Open Dashboard' : 'Start Learning'}</span>
             <ArrowRight size={17} className="btn-arrow" />
-          </a>
+          </Link>
 
-          <a href="#problem" className="hero-secondary-btn">
+          <a href="#about-anvix" className="hero-secondary-btn">
             <span>Explore ANVIX</span>
             <ChevronDown size={17} className="btn-arrow-down" />
           </a>
@@ -72,24 +79,24 @@ export default function HeroSection() {
         {/* Hero Bottom Meta Banner */}
         <div className="hero-bottom-telemetry">
           <div className="hero-meta-item">
-            <span className="meta-num">300</span>
-            <span className="meta-label">DIMENSIONAL KNOWLEDGE FRAMES</span>
+            <span className="meta-num">5</span>
+            <span className="meta-label">INTEGRATED LEARNING ENGINES</span>
           </div>
           <div className="hero-meta-divider" />
           <div className="hero-meta-item">
-            <span className="meta-num">0.05s</span>
-            <span className="meta-label">REAL-TIME COGNITIVE RETENTION RECALIBRATION</span>
+            <span className="meta-num">3</span>
+            <span className="meta-label">MENTOR LANGUAGES · EN / HI / HINGLISH</span>
           </div>
           <div className="hero-meta-divider hide-mobile" />
           <div className="hero-meta-item hide-mobile">
-            <span className="meta-num">1:1</span>
-            <span className="meta-label">SYNTHETIC LEARNING TWIN MODELING</span>
+            <span className="meta-num">4</span>
+            <span className="meta-label">AI MENTOR TEACHING MODES</span>
           </div>
         </div>
       </div>
 
       {/* Hero Scroll Indicator */}
-      <a href="#problem" className="hero-scroll-cue" aria-label="Scroll to learn more">
+      <a href="#about-anvix" className="hero-scroll-cue" aria-label="Scroll to learn more">
         <div className="scroll-cue-line" />
         <span className="scroll-cue-text">SCROLL TO DISCOVER</span>
       </a>

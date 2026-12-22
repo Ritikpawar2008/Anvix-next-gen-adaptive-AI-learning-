@@ -1,13 +1,8 @@
-import React from 'react';
 import Navbar from './Navbar';
 import HeroSection from './HeroSection';
 import SectionProblem from './SectionProblem';
 import SectionDigitalTwin from './SectionDigitalTwin';
-import SectionHowItTeaches from './SectionHowItTeaches';
-import SectionEngines from './SectionEngines';
 import SectionExperience from './SectionExperience';
-import SectionMultimodal from './SectionMultimodal';
-import SectionAdaptiveTimeline from './SectionAdaptiveTimeline';
 import SectionFinalCTA from './SectionFinalCTA';
 import Footer from './Footer';
 import './landing.css';
@@ -25,34 +20,20 @@ export default function LandingPage() {
       {/* Minimal Top Navigation */}
       <Navbar />
 
-      {/* SECTION 1: Cinematic Autonomous Hero */}
+      {/* SECTION 1: Hero */}
       <HeroSection />
 
-      {/* SECTION 2: The Problem */}
+      {/* SECTION 2: About ANVIX */}
       <SectionProblem />
 
-      {/* SECTION 3: The Big Idea (ANVIX Learning Twin) */}
+      {/* SECTION 3: Our Intelligence */}
       <SectionDigitalTwin />
 
-      {/* SECTION 4: How ANVIX Teaches */}
-      <SectionHowItTeaches />
-
-      {/* SECTION 5: Five Intelligent Engines */}
-      <SectionEngines />
-
-      {/* SECTION 6: The ANVIX Experience (CPU Architecture Mentor) */}
+      {/* SECTION 4: Learning Experience */}
       <SectionExperience />
 
-      {/* SECTION 7: Multimodal Learning */}
-      <SectionMultimodal />
-
-      {/* SECTION 8: Adaptive Learning Timeline */}
-      <SectionAdaptiveTimeline />
-
-      {/* SECTION 9: Final Call to Action */}
+      {/* SECTION 5: Final CTA & Footer */}
       <SectionFinalCTA />
-
-      {/* Minimal Editorial Footer */}
       <Footer />
     </div>
   );

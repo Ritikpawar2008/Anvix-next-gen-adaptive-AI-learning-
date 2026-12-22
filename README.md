@@ -1,5 +1,9 @@
 # React + Vite
 
+ANVIX login/signup implementation, configuration, migrations, and verification:
+[Authentication implementation](./AUTH_IMPLEMENTATION.md). Run `npm run dev` and
+open `/login` or `/signup`; run `npm test` for authentication tests.
+
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
 Currently, two official plugins are available:
