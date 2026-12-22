@@ -1,7 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { UploadCloud, X } from 'lucide-react';
+import { getApiBase } from '../../lib/apiBase';
 
-const root = import.meta.env.VITE_API_BASE_URL?.trim().replace(/\/$/, '') + '/api/v1/notes/upload';
+const getUploadUrl = () => {
+  const base = getApiBase();
+  if (base === null) throw Error('Configure the ANVIX API address to continue.');
+  return `${base}/api/v1/notes/upload`;
+};
 
 export function Upload({ hand, accessToken, open, close }) {
   const [file, choose] = useState(null),
@@ -36,7 +41,7 @@ export function Upload({ hand, accessToken, open, close }) {
     try {
       const token = await accessToken();
       if (active.current !== xhr) return;
-      xhr.open('POST', root);
+      xhr.open('POST', getUploadUrl());
       xhr.setRequestHeader('Authorization', 'Bearer ' + token);
       xhr.setRequestHeader('X-Upload-Id', uploadId.current);
       xhr.setRequestHeader('X-File-Name', encodeURIComponent(f.name));

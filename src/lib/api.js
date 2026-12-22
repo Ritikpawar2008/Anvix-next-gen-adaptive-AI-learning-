@@ -1,4 +1,4 @@
-const root = import.meta.env?.VITE_API_BASE_URL?.trim().replace(/\/$/, '') + '/api/v1';
+import { getApiBase } from './apiBase.js';
 
 function problem(status, data) {
   const message =
@@ -9,10 +9,12 @@ function problem(status, data) {
         : 'Could not complete this request. Please retry.';
   return Object.assign(new Error(message), { status });
 }
+
 export function client(accessToken, prefix = '') {
   return async function call(path = '', method = 'GET', body, options = {}) {
-    if (!import.meta.env?.VITE_API_BASE_URL?.trim())
-      throw Error('Configure the ANVIX API address to continue.');
+    const base = getApiBase();
+    if (base === null) throw Error('Configure the ANVIX API address to continue.');
+    const root = `${base}/api/v1`;
     async function send(token) {
       const multipart = body instanceof FormData;
       const r = await fetch(root + prefix + path, {

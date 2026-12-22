@@ -6,6 +6,7 @@ import AcademicProgress from './AcademicProgress';
 import { Schedule } from '../practice/Schedule';
 import { useLearning } from '../practice/profile';
 import { authErrorMessage } from '../../auth/validation';
+import { getApiBase } from '../../lib/apiBase';
 import AnvixLogo from '../../components/AnvixLogo';
 import './dashboard.css';
 
@@ -45,10 +46,10 @@ export default function Dashboard() {
     let active = true;
     async function load() {
       setState({ loading: true });
-      const base = import.meta.env.VITE_API_BASE_URL?.trim();
-      if (!base) { setState({ error: 'Dashboard data is not configured yet. Your learning space is ready; connect the backend and Supabase tables to see your progress.' }); return; }
+      const base = getApiBase();
+      if (base === null) { setState({ error: 'Dashboard data is not configured yet. Your learning space is ready; connect the backend and Supabase tables to see your progress.' }); return; }
       try {
-        const response = await fetch(`${base.replace(/\/$/, '')}/api/v1/dashboard`, { headers: { Authorization: `Bearer ${session.access_token}` }, signal: controller.signal });
+        const response = await fetch(`${base}/api/v1/dashboard`, { headers: { Authorization: `Bearer ${session.access_token}` }, signal: controller.signal });
         if (!response.ok) {
           const messages = { 401: 'Your session has expired. Sign out and sign in again.', 403: 'Your learning data could not be accessed.', 503: 'Dashboard data is unavailable. Check backend configuration and Supabase migrations.' };
           throw new Error(messages[response.status] || 'Unable to load your learning space. Please try again.');

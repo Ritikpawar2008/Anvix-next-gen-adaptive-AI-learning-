@@ -19,9 +19,11 @@ import io
 import ipaddress
 import json
 import logging
+import os
 from pathlib import Path
 import re
 import socket
+import tempfile
 import time
 from typing import Any
 from urllib.parse import urlparse
@@ -35,7 +37,11 @@ from core.mentor_reliability import model_cooldowns
 
 log = logging.getLogger("anvix.mentor.images")
 
-CACHE_DIR = BACKEND_DIR / "cache" / "images"
+CACHE_DIR = (
+    Path(tempfile.gettempdir()) / "anvix-image-cache"
+    if os.environ.get("VERCEL")
+    else BACKEND_DIR / "cache" / "images"
+)
 _MAX_CACHE_FILES = 200
 _MAX_PIXELS = 16_000_000
 _MIN_RATIO = 0.55
@@ -733,9 +739,6 @@ def save_image_bytes(
     mime, real_w, real_h = validated
     ext = _EXT_BY_MIME[mime]
     image_id = hashlib.sha256(data + source_url.encode("utf-8", "ignore")).hexdigest()[:32]
-    CACHE_DIR.mkdir(parents=True, exist_ok=True)
-    img_path = CACHE_DIR / f"{image_id}{ext}"
-    meta_path = CACHE_DIR / f"{image_id}.json"
     record = CachedImage(
         id=image_id,
         title=_clean_text(title, 120) or "Educational illustration",
@@ -754,9 +757,15 @@ def save_image_bytes(
         legend_notes=[_clean_text(x, 72) for x in (legend_notes or [])[:10] if isinstance(x, str) and x.strip()],
         detected_regions=list((detected_regions or [])[:8]),
     )
-    img_path.write_bytes(data)
-    meta_path.write_text(json.dumps(asdict(record), ensure_ascii=False), encoding="utf-8")
-    _prune_cache(ttl_seconds)
+    try:
+        CACHE_DIR.mkdir(parents=True, exist_ok=True)
+        img_path = CACHE_DIR / f"{image_id}{ext}"
+        meta_path = CACHE_DIR / f"{image_id}.json"
+        img_path.write_bytes(data)
+        meta_path.write_text(json.dumps(asdict(record), ensure_ascii=False), encoding="utf-8")
+        _prune_cache(ttl_seconds)
+    except OSError:
+        log.debug("image_cache write skipped (read-only filesystem)")
     return record
 
 
@@ -853,10 +862,33 @@ async def load_cached_image_async(image_id: str) -> tuple[bytes, CachedImage] | 
             data = ir.content
             if detect_raster_mime(data) != mime:
                 return None
-            CACHE_DIR.mkdir(parents=True, exist_ok=True)
-            (CACHE_DIR / f"{image_id}{ext}").write_bytes(data)
-            (CACHE_DIR / f"{image_id}.json").write_text(json.dumps(meta, ensure_ascii=False), encoding="utf-8")
-            return load_cached_image(image_id)
+            try:
+                CACHE_DIR.mkdir(parents=True, exist_ok=True)
+                (CACHE_DIR / f"{image_id}{ext}").write_bytes(data)
+                (CACHE_DIR / f"{image_id}.json").write_text(json.dumps(meta, ensure_ascii=False), encoding="utf-8")
+                local = load_cached_image(image_id)
+                if local:
+                    return local
+            except OSError:
+                log.debug("image_cache restore write skipped (read-only filesystem)")
+            return data, CachedImage(
+                id=image_id,
+                title=_clean_text(meta.get("title", ""), 120) or "Educational illustration",
+                source_name=_clean_text(meta.get("source_name", ""), 64),
+                source_url=str(meta.get("source_url", "")),
+                license_name=_clean_text(meta.get("license_name", ""), 64),
+                license_url=str(meta.get("license_url", "")),
+                author=_clean_text(meta.get("author", ""), 80),
+                attribution=_clean_text(meta.get("attribution", ""), 160),
+                mime_type=mime,
+                width=int(meta.get("width", 0) or 0),
+                height=int(meta.get("height", 0) or 0),
+                created_at=float(meta.get("created_at", 0.0) or 0.0),
+                verified_pixels=bool(meta.get("verified_pixels", False)),
+                verification_note=_clean_text(meta.get("verification_note", ""), 140),
+                legend_notes=list(meta.get("legend_notes") or []),
+                detected_regions=list(meta.get("detected_regions") or []),
+            )
     except Exception:
         return None
 

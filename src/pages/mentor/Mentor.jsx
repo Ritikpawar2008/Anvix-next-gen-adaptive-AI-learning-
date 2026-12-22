@@ -9,6 +9,7 @@ import ConversationHistory from './ConversationHistory';
 import Whiteboard from './Whiteboard';
 import { applyPlan, validateScene, validateSection } from './scene';
 import { request as mentorRequest } from './api';
+import { getApiBase } from '../../lib/apiBase';
 import { MENTOR_STATUS, createSubmitGuard, resolveStatusLabel, sanitizeErrorMessage } from './status';
 import { useAuth } from '../../auth/AuthContext';
 import { useLearning } from '../practice/profile';
@@ -117,7 +118,7 @@ export default function Mentor() {
     player.setVoice(teaching.voice && teaching.language !== 'Marathi', teaching.language);
     player.setSpeed({Slow:0.75, Balanced:1, Fast:1.25}[teaching.pace]);
   }, [player, teaching]);
-  const configured = Boolean(import.meta.env.VITE_API_BASE_URL?.trim());
+  const configured = getApiBase() !== null;
   const install = useCallback(
     (row) => {
       const restored = unpack(row);

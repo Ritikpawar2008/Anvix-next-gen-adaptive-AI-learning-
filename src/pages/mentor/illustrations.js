@@ -2,6 +2,7 @@
 // Coastlines: Natural Earth, public domain, ne_110m_land (rounded to 0.1°).
 import land from './land110m.json';
 import { assets } from './scene.js';
+import { getApiBase } from '../../lib/apiBase.js';
 import { digestive, plant_cell } from './templates/biology.js';
 import { engine_4stroke, gear_system, hydraulic_press, electric_motor, truss } from './templates/engineering.js';
 import { fbd_incline, ray_optics, atom_bohr, galvanic_cell } from './templates/physics_chem.js';
@@ -418,10 +419,10 @@ function loadRemoteImage(assetId, accessToken) {
   }
   if (!imageCache.has(assetId)) {
     const image = new Image();
-    const base = import.meta.env.VITE_API_BASE_URL?.trim();
+    const base = getApiBase();
     const ready = (async () => {
-      if (!base || typeof accessToken !== 'function') return false;
-      const url = base.replace(/\/$/, '') + '/api/v1/mentor/images/' + assetId;
+      if (base === null || typeof accessToken !== 'function') return false;
+      const url = base + '/api/v1/mentor/images/' + assetId;
       let token = await accessToken();
       let resp = await fetch(url, { headers: { Authorization: 'Bearer ' + token } });
       if (resp.status === 401) {

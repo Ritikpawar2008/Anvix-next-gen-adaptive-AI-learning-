@@ -1,4 +1,5 @@
 import { UNAVAILABLE_MESSAGE, sanitizeErrorMessage } from './status.js';
+import { getApiBase } from '../../lib/apiBase.js';
 
 export async function readNdjsonStream(result, signal, onDelta, onStatus, onReset,onPrime) {
   const reader = result.body.pipeThrough(new TextDecoderStream()).getReader();
@@ -33,14 +34,14 @@ export async function readNdjsonStream(result, signal, onDelta, onStatus, onRese
 }
 
 export async function request(accessToken, path, method = 'GET', body, signal, onDelta, onStatus, onReset,onPrime) {
-  const base = import.meta.env.VITE_API_BASE_URL?.trim();
-  if (!base) throw Error('Set VITE_API_BASE_URL to connect Mentor. The whiteboard still works here.');
+  const base = getApiBase();
+  if (base === null) throw Error('Set VITE_API_BASE_URL to connect Mentor. The whiteboard still works here.');
   const token = await accessToken();
   const upload = body instanceof FormData || body instanceof Blob;
   const timeout = AbortSignal.timeout(140000);
   async function send(bearer) {
     try {
-      return await fetch(base.replace(/\/$/, '') + '/api/v1/mentor' + path, {
+      return await fetch(base + '/api/v1/mentor' + path, {
         method,
         headers: {
           Authorization: 'Bearer ' + bearer,
