@@ -36,9 +36,9 @@ function App() {
     </Route>
     <Route element={<ProtectedRoute />}><Route element={<Learning />}><Route element={<AppLayout />}>
       <Route path="/dashboard" element={<Dashboard />} />
-      <Route path="/mentor" element={<Suspense fallback={<p role="status">Loading Mentor…</p>}><Mentor /></Suspense>} />
-      <Route path="/notes" element={<Suspense fallback={<p role="status">Opening your library…</p>}><Study /></Suspense>} />
-      <Route path="/practice" element={<Suspense fallback={<p role="status">Opening Practice Lab…</p>}><Practice /></Suspense>} />
+      <Route path="/mentor" element={<Suspense fallback={<p className="anvix-loader" role="status">Loading Mentor…</p>}><Mentor /></Suspense>} />
+      <Route path="/notes" element={<Suspense fallback={<p className="anvix-loader" role="status">Opening your library…</p>}><Study /></Suspense>} />
+      <Route path="/practice" element={<Suspense fallback={<p className="anvix-loader" role="status">Opening Practice Lab…</p>}><Practice /></Suspense>} />
       <Route path="/profile" element={<Profile />} />
     </Route></Route></Route>
     <Route path="*" element={<main className="auth-session-loading"><h1>Page not found</h1><a href="/">Return to ANVIX</a></main>} />

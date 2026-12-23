@@ -1,5 +1,6 @@
 """Bounded study uploads. Object keys are derived only from authenticated and typed UUIDs."""
 
+import os
 import io
 import re
 from pathlib import PurePosixPath
@@ -14,7 +15,7 @@ from pypdf import PdfReader
 
 from core.config import get_settings
 
-LIMIT = 10 * 1024 * 1024
+LIMIT = (4 if os.getenv('VERCEL') else 10) * 1024 * 1024
 MIME = {
     "txt": "text/plain",
     "md": "text/markdown",
@@ -35,7 +36,7 @@ def validate(data, ext):
             415, "Choose a nonempty PDF, DOCX, PPTX, text, Markdown or supported image."
         )
     if len(data) > LIMIT:
-        raise HTTPException(413, "Maximum file size is 10 MB.")
+        raise HTTPException(413, f"Maximum file size is {LIMIT//1048576} MB.")
     try:
         if ext in ("txt", "md"):
             text = data.decode("utf-8-sig")

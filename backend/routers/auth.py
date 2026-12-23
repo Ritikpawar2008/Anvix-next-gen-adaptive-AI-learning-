@@ -92,7 +92,19 @@ async def avatar(db: Database):
 async def download(response: Response, db: Database, user: User):
     response.headers["Cache-Control"] = "private, no-store"
     response.headers["Content-Disposition"] = 'attachment; filename="anvix-data.json"'
-    return await account.export(db, user)
+    import json
+    from fastapi.responses import StreamingResponse
+    payload = await account.export(db,user)
+    def chunks():
+        buffer = bytearray()
+        for text in json.JSONEncoder(ensure_ascii=False).iterencode(payload):
+            buffer.extend(text.encode("utf-8"))
+            if len(buffer)>=65536:
+                yield bytes(buffer)
+                buffer.clear()
+        if buffer:
+            yield bytes(buffer)
+    return StreamingResponse(chunks(),headers=dict(response.headers),media_type="application/json")
 
 
 @router.delete("/account")

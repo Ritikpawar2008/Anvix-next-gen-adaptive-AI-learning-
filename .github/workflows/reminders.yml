@@ -1,0 +1,35 @@
+name: ANVIX reminders
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '3,13,23,33,43,53 * * * *'
+permissions: {}
+concurrency:
+  group: anvix-production-reminders
+  cancel-in-progress: false
+jobs:
+  dispatch:
+    if: github.ref == 'refs/heads/main' && vars.ANVIX_REMINDERS_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Request scheduled delivery
+        env:
+          CRON_SECRET: ${{ secrets.ANVIX_CRON_SECRET }}
+        run: |
+          python3 - <<'PY'
+          import os, json, urllib.request
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, *args, **kwargs):
+                  return None
+          key = os.environ['CRON_SECRET']
+          if len(key) < 32:
+              raise SystemExit('Scheduler secret is not configured')
+          req = urllib.request.Request('https://anvixai.vercel.app/api/v1/reminders/dispatch',
+                                       method='POST', headers={'Authorization': 'Bearer ' + key})
+          with urllib.request.build_opener(NoRedirect()).open(req,timeout=160) as reply:
+              counts=json.load(reply)
+          if counts.get('error') or counts.get('failed'):
+              raise SystemExit('Inspect failed delivery counts on the API')
+          print('Push service accepted', int(counts.get('accepted',0)))
+          PY

@@ -26,8 +26,8 @@ export function Upload({ hand, accessToken, open, close }) {
     if (f !== file) uploadId.current = crypto.randomUUID();
     choose(f);
     report('');
-    if (f.size > 10485760 || !f.size || !/\.(pdf|docx|pptx|txt|md|jpe?g|png|webp)$/i.test(f.name)) {
-      report('Choose a supported, nonempty file up to 10 MB.');
+    if (f.size > (location.hostname.endsWith('.vercel.app')?4194304:10485760) || !f.size || !/\.(pdf|docx|pptx|txt|md|jpe?g|png|webp)$/i.test(f.name)) {
+      report('Choose a supported, nonempty file within the upload limit.');
       return;
     }
     const xhr = new XMLHttpRequest();
@@ -85,7 +85,7 @@ export function Upload({ hand, accessToken, open, close }) {
           <X size={18} />
         </button>
       </div>
-      <p>Drop a PDF, DOCX, PPTX, TXT, Markdown, JPG, PNG or WebP here. Up to 10 MB.</p>
+      <p>Drop a PDF, DOCX, PPTX, TXT, Markdown, JPG, PNG or WebP here. Up to {location.hostname.endsWith('.vercel.app')?4:10} MB.</p>
       <p>Originals stay private. Image and scanned page transcription sends the pages to Gemini.</p>
       <label className="study-file">
         <UploadCloud size={19} />

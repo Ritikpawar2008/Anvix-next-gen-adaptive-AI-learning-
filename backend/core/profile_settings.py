@@ -4,6 +4,7 @@ import io
 import json
 import re
 from datetime import date
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from typing import Literal
 from uuid import UUID, uuid4
 
@@ -65,7 +66,13 @@ class Education(Strict):
 
 class Teaching(Strict):
     style: Literal[
-        "Simple", "Detailed", "Step by step", "Practical", "Exam focused"
+        "Simple",
+        "Beginner friendly",
+        "Advanced",
+        "Detailed",
+        "Step by step",
+        "Practical",
+        "Exam focused",
     ] = "Step by step"
     formats: list[
         Literal[
@@ -79,12 +86,29 @@ class Teaching(Strict):
     pace: Literal["Slow", "Balanced", "Fast"] = "Balanced"
     difficulty: Literal["Adaptive", "Beginner", "Intermediate", "Advanced"] = "Adaptive"
     language: Literal["English", "Hindi", "Hinglish", "Marathi"] = "English"
+    daily_minutes: int = Field(default=45, ge=10, le=360)
+    simulation_days: int = Field(default=7, ge=7, le=14)
     voice: bool = True
     captions: bool = True
     autoplay: bool = True
 
 
 class Notices(Strict):
+    timezone: str = Field(default="Asia/Kolkata", max_length=64)
+    at: str = Field(default="08:00", pattern=r"^([01]\d|2[0-3]):[0-5]\d$")
+    quiet_start: str = Field(default="22:00", pattern=r"^([01]\d|2[0-3]):[0-5]\d$")
+    quiet_end: str = Field(default="07:00", pattern=r"^([01]\d|2[0-3]):[0-5]\d$")
+    assessments: bool = False
+    pending: bool = False
+
+    @model_validator(mode="after")
+    def timezone_exists(self):
+        try:
+            ZoneInfo(self.timezone)
+        except (ValueError, ZoneInfoNotFoundError):
+            raise ValueError("Choose an available time zone.") from None
+        return self
+
     study: bool = False
     revision: bool = False
     practice: bool = False
@@ -100,6 +124,7 @@ class Appearance(Strict):
 
 
 class Settings(Strict):
+    agenda: dict = Field(default_factory=dict)
     contact: Contact = Field(default_factory=Contact)
     education: dict[Label, Education] = Field(default_factory=dict, max_length=24)
     teaching: Teaching = Field(default_factory=Teaching)
@@ -110,6 +135,7 @@ class Settings(Strict):
 
 class Changes(Strict):
     version: str | None
+    education_level: str | None = Field(default=None, max_length=100)
     learning: Profile | None = None
     education: dict[Label, Education] | None = Field(default=None, max_length=24)
     teaching: Teaching | None = None
@@ -254,7 +280,15 @@ async def update(db, body):
     for key in ("teaching", "education", "notifications", "appearance"):
         if getattr(body, key) is not None:
             setattr(settings, key, getattr(body, key))
-    return await write(db, row, learning, settings, {})
+    return await write(
+        db,
+        row,
+        learning,
+        settings,
+        {"education_level": body.education_level}
+        if body.education_level is not None
+        else {},
+    )
 
 
 def normalize(data, mime):

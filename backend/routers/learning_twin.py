@@ -1,4 +1,6 @@
-"""Engine 01: Learning Twin — Phase 1 modular router scaffold."""
+from core.planner import plan
+from core.practice import Strict
+from pydantic import Field
 
 from core.mentor_store import store
 from fastapi import APIRouter, Depends, Response
@@ -16,6 +18,23 @@ async def study_activity(response: Response, db=Depends(store)):
         "limit": 100,
     }
     return await db.rows("smart_notes", params=params)
+
+
+class Completion(Strict):
+    id: str = Field(pattern="^p?[a-f0-9]{32}$")
+    day: str = Field(max_length=10)
+    version: str = Field(max_length=64)
+
+
+@router.get("/plan")
+async def today(response: Response, db=Depends(store)):
+    response.headers["Cache-Control"] = "private, no-store"
+    return await plan(db)
+
+
+@router.post("/plan/complete")
+async def complete(body: Completion, db=Depends(store)):
+    return await plan(db,body)
 
 
 @router.get("/status")

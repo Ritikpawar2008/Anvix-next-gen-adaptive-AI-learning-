@@ -10,6 +10,10 @@ const labels = {
   subjects: 'Subjects',
   units: 'Units, chapters and topics · one per line',
   outcomes: 'Learning outcomes and assessment details',
+  assessment: 'Marks and examination details',
+  exam_date: 'Exam date · YYYY-MM-DD',
+  prerequisites: 'Prerequisites · topic → prerequisite (one pair per line)',
+  difficulty: 'Estimated difficulty · topic | easy, medium or hard',
   uncertainty: 'Uncertain text · check against the original',
 };
 const blank = Object.fromEntries(Object.keys(labels).map((k) => [k, '']));
@@ -45,7 +49,7 @@ export default function Syllabus({ onDirty }) {
   }
   function display(row) {
     setFile(row);
-    set(row.metadata.syllabus || blank);
+    set({ ...blank, ...row.metadata.syllabus });
     onDirty(false);
   }
   async function propose(row) {
@@ -56,13 +60,20 @@ export default function Syllabus({ onDirty }) {
     }
     if (!row.extracted_text)
       throw Error('No readable text. Enter a corrected outline below or retry extraction.');
-    set(await api(path + '/syllabus', 'POST', { version: row.version }));
+    set({ ...blank, ...(await api(path + '/syllabus', 'POST', { version: row.version })) });
     onDirty(true);
     tell(
       'Proposed outline only. Check every field and remove any uncertain topics before confirming.',
     );
   }
   async function save(outline) {
+    if (
+      outline?.uncertainty.trim() &&
+      !confirm(
+        'Have you checked the uncertain text against the original and corrected the outline?',
+      )
+    )
+      return;
     await api('/notes/' + file.id + '/syllabus', 'PUT', { version: file.version, outline });
     setDocs((ds) => ds.map((d) => (d.id === file.id ? { ...d, verified: !!outline } : d)));
     onDirty(false);
@@ -96,7 +107,11 @@ export default function Syllabus({ onDirty }) {
           }}
         />
       )}
-      {busy && <p role="status">{busy}</p>}
+      {busy && (
+        <p role="status" className="anvix-loader">
+          {busy}
+        </p>
+      )}
       {msg && <p role="alert">{msg}</p>}
       {!file && !upload && (
         <>

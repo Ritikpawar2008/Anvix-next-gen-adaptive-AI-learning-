@@ -44,6 +44,10 @@ export default function Report({ row, api, busy, run }) {
         </h2>
         {report.weak.length > 0 && <p>Revisit · {report.weak.join(' · ')}</p>}
         <p>{report.next}</p>
+        <details><summary>How your score was calculated</summary>
+          <p>Each criterion has the same weight. Unanswered items contribute zero marks and no mastery evidence.</p>
+          {report.reviews.map((r,i)=><p key={i}>{r.concept} · {r.verdict==='correct'?1:r.verdict==='partial'?0.5:0} / 1 · {r.verdict}</p>)}
+        </details>
       </div>
       {row.warning && <p role="alert">{row.warning}</p>}
       <div className="lab-row">

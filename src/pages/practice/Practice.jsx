@@ -128,7 +128,7 @@ export default function Practice() {
         </div>
       )}
       {busy && (
-        <p role="status" className="lab-working">
+        <p role="status" className="lab-working anvix-loader">
           {busy}
         </p>
       )}

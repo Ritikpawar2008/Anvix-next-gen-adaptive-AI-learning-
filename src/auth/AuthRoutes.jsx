@@ -2,7 +2,7 @@ import { Navigate, Outlet, useLocation } from 'react-router';
 import { useAuth } from './AuthContext';
 import { safeReturnPath } from './validation';
 export function SessionLoading() {
-  return <div className="auth-session-loading" role="status">Restoring your ANVIX session…</div>;
+  return <div className="auth-session-loading" role="status"><span className="anvix-loader">Restoring your ANVIX session…</span></div>;
 }
 export function ProtectedRoute() {
   const { session, loading } = useAuth();

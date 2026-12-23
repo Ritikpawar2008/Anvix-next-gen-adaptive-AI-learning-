@@ -184,9 +184,10 @@ class Reaction(Dialogue):
     readings: list[FiniteFloat] = Field(max_length=5)
 
 
-async def build(db, body, provider):
+async def build(db, body, provider, *, avoid=None):
     config = {
         **await context(db, body),
+        "avoid_recent_scenarios":avoid or [],
         "preferred_layout": body.layout,
         "requested_role": body.role,
         "rounds": body.rounds,
@@ -289,10 +290,11 @@ async def respond(db, row, body, provider):
     Use selected exhibits and any settings. Explain numeric consequences with brief calculations and units.
     For investigation, questioning or inspection reveal relevant evidence as discoveries. Do not repeat existing resources.
     For Code, reason about the trace without executing anything; code may contain a revised snippet if necessary, otherwise empty.
-    Return readings as the complete new numeric indicator values in EXACT displayed order, each in range, keeping unchanged
+    Keep next_decision under 140 characters. Limit discoveries to 0-2 and keep resource labels under 100 characters. Return readings for indicators only, never controls. Return the complete new numeric indicator values in EXACT displayed order, each in range, keeping unchanged
     values if not affected. Empty readings if no indicators. If stuck or requesting help, give a small reasoning hint without revealing the solution. Ask a new decision question. Do not grade or end the exercise.""",
         {
             **snapshot(row),
+            "required_readings":[dict(position=i,minimum=v["low"],maximum=v["high"],current=v["value"]) for i,v in enumerate(env["indicators"])],
             "student_action": action,
             "teaching_defaults": await teaching_guidance(db),
         },
@@ -345,7 +347,7 @@ async def evaluate(db, row, provider):
         provider,
         schema,
         """Evaluate the learner's observed decisions separately for each of the numbered skills.
-    Cite specific choices and consequences, missing evidence and a better alternative. Use partial for some valid reasoning.
+    Keep next_step under 140 characters. Limit each feedback field to a single concise sentence under 320 characters. Cite specific choices and consequences, missing evidence and a better alternative. Use partial for some valid reasoning.
     Only history entries' reasoning, verb, selected evidence, settings and code are student actions.
     Never attribute actor replies, consequences, model suggestions or possible developments to the learner.
     Do not award credit for unperformed steps. Provide a concrete next exercise.""",

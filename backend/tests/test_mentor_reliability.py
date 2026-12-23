@@ -325,6 +325,24 @@ def test_retry_after_http_date_parsing():
     assert reliability.retry_after("12s") == 12.0
 
 
+def test_final_model_has_a_reserved_attempt(monkeypatch):
+    provider = make_provider()
+    calls = []
+    async def skip_sleep(delay):
+        pass
+    monkeypatch.setattr(reliability.asyncio,"sleep",skip_sleep)
+    async def attempt(candidate,timeout):
+        calls.append(candidate.model)
+        if candidate.model != "third":
+            raise make_api_error(503,"Overloaded","UNAVAILABLE")
+        return candidate.model
+    chain=[reliability.ModelCandidate(provider,name,role,requires_verification=False)
+           for name,role in [("first","primary"),("second","fallback"),("third","fallback_2")]]
+    result=asyncio.run(reliability.recover_candidates(chain,attempt,None,lambda:False,
+        cooldowns=reliability.CooldownRegistry(),policy=reliability.RetryPolicy(max_retries=3)))
+    assert result=="third" and calls==["first","first","second","third"]
+
+
 def test_overload_503_retries_then_succeeds(monkeypatch):
     sleeps = []
     statuses = []

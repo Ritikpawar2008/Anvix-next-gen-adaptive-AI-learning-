@@ -65,6 +65,8 @@ export default function Assessment({ row, api, run, show, busy, exit, report }) 
     return () => window.removeEventListener('beforeunload', before);
   }, []);
   function finish() {
+    if (!expired && !answers.some((a) => a.trim()))
+      return report('Answer at least one question before submission.');
     if (!expired && answers.some((a) => !a.trim()) && !confirm('Submit with unanswered questions?'))
       return;
     run('Evaluating your reasoning…', async () => {
@@ -73,8 +75,21 @@ export default function Assessment({ row, api, run, show, busy, exit, report }) 
       show(await api(url + '/submit', 'POST', { revision: saved.current.revision }));
     });
   }
+  const attempted = useRef(false);
+  const auto = useEffectEvent(finish);
+  useEffect(() => {
+    if (!expired || attempted.current || busy) return;
+    attempted.current = true;
+    if (saved.current.responses.some((a) => a.trim()) || pending.current) auto();
+  }, [expired, busy]);
   return (
     <section className="lab-paper">
+      {row.environment.week && (
+        <p>
+          Required weekly test · Each question counts equally. Partial credit earns half marks.
+          Unanswered questions earn no marks. Save and return or confirm a partial submission.
+        </p>
+      )}
       <div className="lab-header">
         <strong>
           {mission ? 'Step' : 'Question'} {index + 1} / {questions.length}
@@ -125,21 +140,31 @@ export default function Assessment({ row, api, run, show, busy, exit, report }) 
           )}
         </>
       )}
-      {expired && <p role="status">Time is up. Only answers saved before the deadline can be marked.</p>}
+      {expired && (
+        <p role="status">Time is up. Only answers saved before the deadline can be marked.</p>
+      )}
       <fieldset disabled={!!busy || expired}>
-        <legend>{q.prompt}{q.multiple && " · Select all that apply"}</legend>
+        <legend>
+          {q.prompt}
+          {q.numeric && ' · Enter just the number in the requested units (±' + q.tolerance + ')'}
+          {q.multiple && ' · Select all that apply'}
+        </legend>
         {q.options.length ? (
           q.options.map((option) => (
             <button
               key={option}
               className="lab-option"
-              aria-pressed={q.multiple ? JSON.parse(answers[index]||'[]').includes(option) : answers[index] === option}
+              aria-pressed={
+                q.multiple
+                  ? JSON.parse(answers[index] || '[]').includes(option)
+                  : answers[index] === option
+              }
               onClick={() => {
-                if(!q.multiple)return change(option)
-                const selections=new Set(JSON.parse(answers[index]||'[]'))
-                if(selections.has(option)) selections.delete(option)
-                else selections.add(option)
-                change(selections.size?JSON.stringify([...selections]):'')
+                if (!q.multiple) return change(option);
+                const selections = new Set(JSON.parse(answers[index] || '[]'));
+                if (selections.has(option)) selections.delete(option);
+                else selections.add(option);
+                change(selections.size ? JSON.stringify([...selections]) : '');
               }}
             >
               {option}
@@ -179,7 +204,12 @@ export default function Assessment({ row, api, run, show, busy, exit, report }) 
           </button>
         )}
       </div>
-      {row.deadline && <small>The timer continues after you leave.</small>}
+      {row.deadline && (
+        <small>
+          Time continues after you leave. When the timer ends, ANVIX submits saved answers here or
+          on reopening.
+        </small>
+      )}
     </section>
   );
 }

@@ -1,0 +1,68 @@
+.day-plan,
+.plan-placeholder {
+  margin: 16px 0;
+  padding: clamp(14px, 2vw, 25px);
+  border: 1px solid color-mix(in srgb, currentColor 16%, transparent);
+  border-radius: 22px;
+  overflow-wrap: anywhere;
+  background: color-mix(in srgb, #63b6ed 5%, transparent);
+  font-size: 14px;
+}
+.day-plan header,
+.day-metrics,
+.day-item,
+.day-item button {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.day-plan header h2 {
+  font-size: 20px;
+  font-weight: 700;
+  margin: 0 auto 0 0;
+}
+.day-metrics {
+  margin: 14px 0;
+  gap: 8px 20px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.day-item {
+  justify-content: space-between;
+  padding: 11px 0;
+  border-top: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+}
+.day-item strong svg {
+  display: inline;
+  vertical-align: middle;
+}
+.day-item a {
+  flex: 1;
+  min-width: 120px;
+}
+.day-item small {
+  display: block;
+  opacity: 0.82;
+  margin-bottom: 3px;
+}
+.day-item button {
+  min-height: 42px;
+  border: 1px solid currentColor;
+  padding: 6px 14px;
+  border-radius: 25px;
+}
+.day-plan summary,
+.day-item button {
+  cursor: pointer;
+}
+.day-plan a:hover,
+.day-plan summary:hover {
+  text-decoration: underline;
+}
+.day-plan details {
+  padding: 8px 0;
+}
+.plan-placeholder {
+  min-height: 200px;
+}

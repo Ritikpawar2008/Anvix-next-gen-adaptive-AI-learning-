@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import {
+  ChartNoAxesCombined,
   Users,
   BookOpen,
   UserRound,
@@ -18,6 +19,9 @@ import { useAuth } from '../../auth/AuthContext';
 import { LearningForm } from '../practice/Learning';
 import { useLearning } from '../practice/profile';
 import { Security, Privacy } from './Security';
+import Plan from '../dashboard/Plan';
+import Install from '../../Install';
+import Reminders from './Reminders';
 import Team from './Team';
 import Syllabus from './Syllabus';
 import './profile.css';
@@ -32,18 +36,29 @@ const sections = [
   ['Data & privacy', Fingerprint],
   ['Academic syllabus', BookOpen],
   ['About us', Users],
+  ['Learning statistics', ChartNoAxesCombined],
 ];
 const teaching = [
   [
     'style',
     'Explanation style',
-    ['Simple', 'Detailed', 'Step by step', 'Practical', 'Exam focused'],
+    [
+      'Simple',
+      'Beginner friendly',
+      'Advanced',
+      'Detailed',
+      'Step by step',
+      'Practical',
+      'Exam focused',
+    ],
   ],
   ['pace', 'Learning pace', ['Slow', 'Balanced', 'Fast']],
   ['difficulty', 'Preferred difficulty', ['Adaptive', 'Beginner', 'Intermediate', 'Advanced']],
   ['language', 'Explanation language', ['English', 'Hindi', 'Hinglish', 'Marathi']],
 ];
 const notices = {
+  pending: 'Pending tasks',
+  assessments: 'Weekly assessments',
   study: 'Study reminders',
   revision: 'Revision reminders',
   practice: 'Practice recommendations',
@@ -79,6 +94,28 @@ function Teaching({ fields, edit }) {
         priority.
       </p>
       <div className="ps-grid">
+        <label>
+          Daily study minutes
+          <input
+            required
+            type="number"
+            min="10"
+            max="360"
+            value={fields.daily_minutes}
+            onChange={(e) => edit('daily_minutes', Number(e.target.value))}
+          />
+        </label>
+        <label>
+          Simulation interval (days)
+          <input
+            required
+            type="number"
+            min="7"
+            max="14"
+            value={fields.simulation_days}
+            onChange={(e) => edit('simulation_days', Number(e.target.value))}
+          />
+        </label>
         {teaching.map(([key, label, options]) => (
           <label key={key}>
             {label}
@@ -365,9 +402,42 @@ function Editor({ section, onDirty, go }) {
         {section === 2 && <Teaching {...{ fields, edit }} />}
         {section === 4 && (
           <>
+            <Reminders />
+            <div className="ps-grid">
+              <label>
+                Time zone
+                <select value={fields.timezone} onChange={(e) => edit('timezone', e.target.value)}>
+                  {[
+                    ...new Set([
+                      fields.timezone,
+                      'Asia/Kolkata',
+                      'UTC',
+                      ...(Intl.supportedValuesOf?.('timeZone') || []),
+                    ]),
+                  ].map((zone) => (
+                    <option key={zone}>{zone}</option>
+                  ))}
+                </select>
+              </label>
+              {Object.entries({
+                at: 'Daily reminder',
+                quiet_start: 'Quiet hours from',
+                quiet_end: 'Quiet hours until',
+              }).map(([key, title]) => (
+                <label key={key}>
+                  {title}
+                  <input
+                    type="time"
+                    required
+                    value={fields[key]}
+                    onChange={(e) => edit(key, e.target.value)}
+                  />
+                </label>
+              ))}
+            </div>
             <p>
-              Save your preferences for future notifications. ANVIX does not currently send email,
-              push or browser reminders.
+              Choose a time outside quiet hours. Equal start and end times disable quiet hours.
+              Product announcements are preferences only.
             </p>
             <Toggles options={notices} fields={fields} edit={edit} />
           </>
@@ -390,7 +460,10 @@ function Editor({ section, onDirty, go }) {
 export default function Profile() {
   const { settings, photo, error, retry } = useLearning();
   const { session } = useAuth();
-  const [section, select] = useState(0),
+  const [section, select] = useState(() => {
+      const n = Number(new URLSearchParams(location.search).get('section'));
+      return sections[n] ? n : 0;
+    }),
     [dirty, mark] = useState(false);
   const email = session.user.email;
   const name = settings?.personal.full_name || session.user.user_metadata?.full_name || '';
@@ -448,9 +521,18 @@ export default function Profile() {
               .toUpperCase()
           )}
         </span>
-        <div>
+        <div className="ps-identity">
           {name && <h2>{name}</h2>}
           <span>{email}</span>
+          <small>
+            {[
+              settings?.education[domain]?.course,
+              settings?.education[domain]?.institution,
+              settings?.education[domain]?.year,
+            ]
+              .filter(Boolean)
+              .join(' · ')}
+          </small>
         </div>
         {(domain || level) && (
           <div className="ps-study">
@@ -459,6 +541,31 @@ export default function Profile() {
           </div>
         )}
       </section>
+      {settings && (
+        <div className="ps-quick" aria-label="Profile overview">
+          <button onClick={() => go(1)}>
+            <GraduationCap size={19} />
+            <span>
+              <small>Academic profile</small>
+              {settings.learning.domains.length} {settings.learning.domains.length===1?'interest':'interests'} · {settings.learning.goals.length} {settings.learning.goals.length===1?'goal':'goals'}
+            </span>
+          </button>
+          <button onClick={() => go(2)}>
+            <SlidersHorizontal size={19} />
+            <span>
+              <small>Study routine</small>
+              {settings.teaching.daily_minutes} min · {settings.teaching.language}
+            </span>
+          </button>
+          <button onClick={() => go(4)}>
+            <Bell size={19} />
+            <span>
+              <small>Reminder time</small>
+              {settings.notifications.at} · {settings.notifications.timezone}
+            </span>
+          </button>
+        </div>
+      )}
       <div className="ps-layout">
         <nav aria-label="Profile sections">
           {sections.map(([title, Icon], i) => (
@@ -488,7 +595,10 @@ export default function Profile() {
         </select>
         <section className="ps-sheet" key={section}>
           <h2>{sections[section][0]}</h2>
-          {section === 8 ? (
+          {section === 5 && <Install manual />}
+          {section === 9 ? (
+            <Plan stats />
+          ) : section === 8 ? (
             <Team />
           ) : section === 7 ? (
             <Syllabus onDirty={mark} />

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>ANVIX · Offline</title>
+  <style>
+    body {
+      margin: 12vh auto;
+      padding: 1.5rem;
+      max-width: 28rem;
+      font: 1rem/1.65 system-ui;
+      color: #192a37;
+      background: #f7f9fb;
+    }
+    button {
+      background: #192a37;
+      color: white;
+      border: 0;
+      padding: 14px 24px;
+      border-radius: 30px;
+    }
+  </style>
+  <img src="/anvix-192.png" width="68" alt="ANVIX" />
+  <h1>You’re offline</h1>
+  <p>
+    Connect to the internet to reopen your lessons and contact your AI Mentor. ANVIX will retry when
+    you reconnect.
+  </p>
+  <button onclick="location.reload()">Try again</button>
+  <script>
+    async function reconnect() {
+      try {
+        const response = await fetch('/manifest.webmanifest', { cache: 'no-store' });
+        if (response.ok) location.reload();
+      } catch {
+        /* Still offline */
+      }
+    }
+    addEventListener('online', reconnect);
+    setInterval(reconnect, 10000);
+  </script>
+</html>

@@ -242,7 +242,7 @@ async def upload(request: Request, db=Depends(store)):
     data = bytearray()
     async for chunk in request.stream():
         if len(chunk) + len(data) > LIMIT:
-            raise HTTPException(413, "Maximum file size is 10 MB.")
+            raise HTTPException(413, f"Maximum file size is {LIMIT//1048576} MB.")
         data.extend(chunk)
     content = bytes(data)
     await run_in_threadpool(validate, content, ext)
@@ -306,8 +306,9 @@ async def original(rid: UUID, db=Depends(store)):
     if row["source_type"] != "document" or meta(row).get("ext") not in MIME:
         raise HTTPException(404, "Original not found.")
     data = await storage(db.uid, rid, "GET")
-    return Response(
-        data,
+    from fastapi.responses import StreamingResponse
+    return StreamingResponse(
+        (data[i:i+65536] for i in range(0,len(data),65536)),
         media_type=MIME[meta(row)["ext"]],
         headers={
             "Content-Disposition": "attachment",

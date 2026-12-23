@@ -49,6 +49,8 @@ class Question(Strict):
 
 
 class StoredQuestion(Question):
+    numeric_value: float | None = Field(default=None, allow_inf_nan=False)
+    tolerance: float = Field(default=0, ge=0, allow_inf_nan=False)
     correct_indices: list[int] = Field(default_factory=list, max_length=5)
 
 
@@ -135,24 +137,34 @@ async def draft(db, row, body):
     return public(await change(db, row, responses=body.answers))
 
 
+def numeric_match(answer, value, tolerance):
+    import re
+    from decimal import Decimal
+
+    a = answer.strip()
+    if not re.fullmatch(r"[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d{1,3})?", a):
+        return False
+    return abs(Decimal(a) - Decimal(str(value))) <= Decimal(str(tolerance))
+
+
 async def grade(db, row, provider):
     data = row["scenario_data"]
     questions = [StoredQuestion.model_validate(q) for q in data["private"]["questions"]]
     answers = row["user_responses"]
-    if data["environment"].get("week") and (
-        len(answers) != len(questions)
+    if (
+        len(data["environment"]["questions"]) != len(questions)
+        or len(answers) != len(questions)
+        or not any(a.strip() for a in answers)
         or any(
-            not a.strip() or not valid_answer(q, a)
+            not valid_answer(q, a)
             for q, a in zip(data["environment"]["questions"], answers)
         )
     ):
-        raise HTTPException(
-            422, "Answer every required weekly question before submitting."
-        )
+        raise HTTPException(422, "Save at least one valid answer before submitting.")
     open_items = [
         {"question": q.prompt, "rubric": q.explanation, "response": a}
         for q, a in zip(questions, answers)
-        if not q.options and a.strip()
+        if not q.options and q.numeric_value is None and a.strip()
     ]
     next_step = "Revisit the explanations and retest missed concepts."
     reviews = []
@@ -174,9 +186,12 @@ async def grade(db, row, provider):
         next_step = marks.next_step
     out = []
     for q, a in zip(questions, answers):
-        if not a.strip() or q.options:
+        if not a.strip() or q.options or q.numeric_value is not None:
             correct = q.options[q.correct_index] if q.options else ""
             matched = a == correct
+            if q.numeric_value is not None:
+                correct = f"{q.numeric_value:g} ± {q.tolerance:g}"
+                matched = numeric_match(a, q.numeric_value, q.tolerance)
             if data["environment"].get("week") and q.correct_indices:
                 choices = [q.options[i] for i in q.correct_indices]
                 correct = ", ".join(choices)

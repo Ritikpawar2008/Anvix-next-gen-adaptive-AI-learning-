@@ -15,7 +15,7 @@ const auth = createClient(url, key, { auth: { persistSession: false, autoRefresh
 const email = 'anvix-exam-' + randomUUID() + '@example.com',
   password = randomUUID() + 'Aa2!';
 const base = 'http://localhost:5187',
-  out = resolve('exam-evidence');
+  out = resolve(process.env.ANVIX_EVIDENCE || 'exam-evidence');
 mkdirSync(out, { recursive: true });
 const browser = await chromium.launch({
   channel: 'chrome',
@@ -61,11 +61,29 @@ try {
       },
       [path, method, body],
     );
-  await call('/auth/learning-profile', 'PUT', {
-    domains: ['Science'],
-    goals: ['Problem solving'],
-    level: 'Beginner',
-  });
+  if (process.argv.includes('--onboard')) {
+    const dialog = page.getByRole('dialog', { name: 'Learning preferences' });
+    await dialog.getByRole('button', { name: 'Science', exact: true }).click();
+    await dialog.getByRole('button', { name: 'Develop practical skills' }).click();
+    await dialog.getByLabel('School or college').fill('QA College');
+    await dialog.getByLabel('Daily study minutes').fill('40');
+    await dialog.getByLabel('Education level').fill('Diploma');
+    await dialog.getByRole('button', { name: 'Save preferences' }).click();
+    await dialog.waitFor({ state: 'hidden' });
+    await page.reload();
+    await page.locator('.day-plan').first().waitFor();
+    const settings = await call('/auth/settings');
+    assert.equal(settings.teaching.daily_minutes, 40);
+    assert.equal(settings.personal.education_level, 'Diploma');
+    assert.equal(settings.education.Science.institution, 'QA College');
+    assert(!(await dialog.isVisible()));
+    console.log('New account learning setup and reload PASS');
+  } else
+    await call('/auth/learning-profile', 'PUT', {
+      domains: ['Science'],
+      goals: ['Problem solving'],
+      level: 'Beginner',
+    });
   await page.goto(base + '/profile');
   await page.getByText('Learning preferences', { exact: true }).first().click();
   await page.getByText('Explanation language', { exact: false }).first().waitFor();
@@ -136,12 +154,53 @@ try {
     };
     await page.getByText('Proposed outline only.', { exact: false }).waitFor({ timeout: 100000 });
     await shot('syllabus');
+    page.once('dialog', (d) => d.accept());
     await page.getByText('Confirm reviewed syllabus').click();
     await page.getByText('Syllabus confirmed.', { exact: false }).waitFor();
     assert(
       (await call('/notes/academic/syllabi'))[0].outline.units.toLowerCase().includes('inertia'),
     );
     console.log('Syllabus upload, extraction, review, persistence PASS');
+    if (process.argv.includes('--master')) {
+      await page.goto(base + '/dashboard');
+      const action = page.getByRole('button', { name: /Mark complete/ }).first();
+      await action.waitFor();
+      const offer = () =>
+        page.evaluate(() =>
+          window.dispatchEvent(new Event('beforeinstallprompt', { cancelable: true })),
+        );
+      await offer();
+      await page.getByRole('button', { name: 'Not now' }).click();
+      await offer();
+      assert.equal(await page.locator('.install-invite').count(), 0);
+      await page.evaluate(() => {
+        localStorage.removeItem('anvix.installAfter');
+        dispatchEvent(new Event('appinstalled'));
+      });
+      await offer();
+      assert.equal(await page.locator('.install-invite').count(), 0);
+      console.log('Controlled install event dismissal and installed suppression PASS');
+      await shot('plan');
+      await action.click();
+      await page.getByText('Finished today').waitFor();
+      await page.reload();
+      await page.getByText('Finished today').waitFor();
+      const saved = await call('/twin/plan');
+      assert(saved.done.length === 1 && saved.done[0].minutes <= saved.limit);
+      await page.goto(base + '/profile?section=4');
+      await page.getByText(/Scheduled browser delivery/).waitFor();
+      await page.getByLabel('Daily reminder', { exact: true }).fill('09:10');
+      await page.getByRole('switch', { name: 'Study reminders' }).check();
+      await page.locator('button.ps-primary:not([type=button])').last().click();
+      await page
+        .getByText(/changes saved|saved successfully|settings saved|preferences saved/i)
+        .first()
+        .waitFor({ timeout: 6000 })
+        .catch(() => {});
+      assert.equal((await call('/auth/settings')).notifications.at, '09:10');
+      await shot('reminders');
+      console.log('Daily task, refresh and reminder preference persistence PASS');
+    }
     await cleanup();
     cleanup = null;
   }
@@ -264,19 +323,19 @@ try {
     console.log('Board section restored after refresh');
   }
   if (process.argv.includes('--reference')) {
-    await page.goto(base+'/mentor')
-    const input=page.getByPlaceholder('Ask your mentor…')
-    await input.waitFor()
-    await page.waitForLoadState('networkidle')
-    await input.fill('Explain the graph y = x^2 + sin(x)')
-    await page.getByRole('button',{name:'Send message'}).click()
-    const link=page.getByRole('link',{name:/Search Google/})
-    await link.waitFor({timeout:145000})
-    const href=new URL(await link.getAttribute('href'))
-    assert.equal(href.hostname,'www.google.com')
-    assert(href.searchParams.get('q').endsWith(' labelled diagram'))
-    await shot('diagram-reference')
-    console.log('Unsupported graph suppressed, search offered')
+    await page.goto(base + '/mentor');
+    const input = page.getByPlaceholder('Ask your mentor…');
+    await input.waitFor();
+    await page.waitForLoadState('networkidle');
+    await input.fill('Explain the graph y = x^2 + sin(x)');
+    await page.getByRole('button', { name: 'Send message' }).click();
+    const link = page.getByRole('link', { name: /Search Google/ });
+    await link.waitFor({ timeout: 145000 });
+    const href = new URL(await link.getAttribute('href'));
+    assert.equal(href.hostname, 'www.google.com');
+    assert(href.searchParams.get('q').endsWith(' labelled diagram'));
+    await shot('diagram-reference');
+    console.log('Unsupported graph suppressed, search offered');
   }
   if (process.argv.includes('--soak')) {
     const failures = [];
@@ -286,10 +345,12 @@ try {
         const link = page.locator('aside a').filter({ hasText: name }).first();
         await link.focus();
         await link.press('Enter');
-        await page.locator('aside a[aria-current=page]').filter({hasText:name}).waitFor()
-        await page.locator('.mentor-canvas canvas.upper-canvas').waitFor({state:name==='AI Mentor'?'visible':'detached'})
+        await page.locator('aside a[aria-current=page]').filter({ hasText: name }).waitFor();
+        await page
+          .locator('.mentor-canvas canvas.upper-canvas')
+          .waitFor({ state: name === 'AI Mentor' ? 'visible' : 'detached' });
         const canvases = await page.locator('.mentor-canvas .canvas-container').count();
-        console.log('Layout',name,canvases)
+        console.log('Layout', name, canvases);
         assert.equal(canvases, name === 'AI Mentor' ? 1 : 0);
       }
     }

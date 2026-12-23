@@ -1,0 +1,80 @@
+.install-invite,
+.install-help {
+  font-size: 14px;
+  line-height: 1.6;
+  padding: 20px;
+  border: 1px solid #bccbd3;
+  border-radius: 20px;
+  background: #f7f9fb;
+  color: #192a37;
+}
+.install-invite {
+  position: fixed;
+  bottom: max(90px, env(safe-area-inset-bottom));
+  right: 16px;
+  z-index: 80;
+  width: min(340px, calc(100vw - 32px));
+  box-shadow: 0 15px 50px #14243224;
+}
+.install-invite img,
+.install-help img {
+  float: right;
+}
+.install-invite strong,
+.install-help strong {
+  font-size: 19px;
+}
+.install-invite button,
+.install-help button {
+  border-radius: 24px;
+  padding: 11px 16px;
+  cursor: pointer;
+  margin-top: 12px;
+}
+.install-invite button:first-of-type,
+.install-help button {
+  background: #192a37;
+  color: white;
+}
+.anvix-loader {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 78px;
+}
+.anvix-loader::before {
+  content: '';
+  display: inline-block;
+  width: 42px;
+  height: 42px;
+  background: #f7f9fb url(/anvix-192.png) center/34px no-repeat;
+  border-radius: 50%;
+  box-shadow:
+    0 -4px #67caff,
+    0 4px #192a37;
+  animation: anvix-orbit 1.45s ease-in-out infinite;
+}
+@keyframes anvix-orbit {
+  50% {
+    box-shadow:
+      5px 0 #67caff,
+      -5px 0 #192a37;
+    transform: scale(0.94);
+  }
+}
+.plan-placeholder {
+  background-image: linear-gradient(90deg, transparent, rgba(145, 165, 185, 0.12), transparent);
+  background-size: 200% 100%;
+  animation: anvix-sheen 2s linear infinite;
+}
+@keyframes anvix-sheen {
+  to {
+    background-position: -200% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .anvix-loader::before,
+  .plan-placeholder {
+    animation: none;
+  }
+}

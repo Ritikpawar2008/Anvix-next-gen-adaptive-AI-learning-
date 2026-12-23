@@ -261,6 +261,8 @@ export function Privacy() {
         Gemini receives relevant questions, study material and teaching preferences when you use AI
         features. Your private contact details are excluded from teaching preferences.
       </p>
+      <p><Link to="/notes">Manage uploaded documents →</Link></p>
+      <p>Browser notifications are managed in Notifications and your browser’s site permissions. Device registration and delivery history are removed on account deletion.</p>
       <h3>Download your data</h3>
       <p>
         Get a JSON copy of your profile and learning records. This excludes the photo and original

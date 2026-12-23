@@ -18,6 +18,10 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
+    vapid_public_key: str = ""
+    vapid_private_key: str = ""
+    vapid_subject: str = ""
+    cron_secret: str = ""
     app_name: str = Field(default="ANVIX Backend API")
     app_env: str = Field(default="development")
     backend_host: str = Field(default="127.0.0.1")

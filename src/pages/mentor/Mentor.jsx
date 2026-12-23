@@ -59,7 +59,7 @@ export default function Mentor() {
   const [lesson, setLesson] = useState(() => ({
     ...empty(),
     topic: query.get('topic') || '',
-    mode: query.has('topic') ? 'Revision' : 'Learn',
+    mode: query.has('topic') && !query.has('learn') ? 'Revision' : 'Learn',
   }));
   const [epoch, setEpoch] = useState(0);
   const [history, setHistory] = useState(null);
@@ -71,9 +71,10 @@ export default function Mentor() {
   const [pending, setPending] = useState('');
   const [statusText, setStatusText] = useState(MENTOR_STATUS.preparing);
   const [error, setError] = useState('');
+  const [review,checkAnswer]=useState(null)
   const [draft, setDraft] = useState(() =>
     state?.practiceOwner === session?.user?.id && typeof state?.practiceQuestion === 'string'
-      ? state.practiceQuestion.slice(0,4000) : ''
+      ? state.practiceQuestion.slice(0,4000) : query.get('learn')?.slice(0,180) || ''
   );
   const [failedQuestion, setFailedQuestion] = useState('');
   const [finishing, setFinishing] = useState(false);
@@ -130,6 +131,7 @@ export default function Mentor() {
       setLesson(restored);
       setEdits(0);
       setDraft('');
+      checkAnswer(null);
       setHistory(null);
       setModel('');
       setLab(null);
@@ -275,7 +277,7 @@ export default function Mentor() {
         abort.current = controller;
         const id = await ensureSession();
         if (controller.signal.aborted) return;
-        const key = JSON.stringify([id, revision.current, question.trim(), lesson.mode, level, finish]);
+        const key = JSON.stringify([id, revision.current, question.trim(), lesson.mode, level, finish, review]);
         if (submission.current?.key !== key)
           submission.current = { key, id: crypto.randomUUID(), finish };
         const row = await request(
@@ -283,6 +285,7 @@ export default function Mentor() {
           'POST',
           {
             session_id: id,
+            review_index: review,
             request_id: submission.current.id,
             finish,
             revision: revision.current,
@@ -312,6 +315,7 @@ export default function Mentor() {
         if (row.warning) setError(row.warning);
         setEdits(0);
         setDraft('');
+        checkAnswer(null);
         setStatusText(MENTOR_STATUS.ready);
         if (teaching?.autoplay !== false) player.play();
       },
@@ -544,11 +548,13 @@ export default function Mentor() {
                   </Markdown>
                   {m.role === 'teacher' && (
                     <small>
+                      {m.comparison&&<span style={{display:'block'}}>Source check · {m.comparison.outcome} — {m.comparison.difference} {m.comparison.quote&&<q>{m.comparison.quote}</q>}</span>}
                       {m.sources.length
                         ? 'Source context · ' + m.sources.join(', ')
                         : 'General knowledge'}
                       {m.commands.length ? ' · ' + m.commands.length + ' board actions' : ''}
                       {m.level && ' · ' + m.level}
+                      <button disabled={!!pending} onClick={()=>{player.pause();checkAnswer(i);setDraft('Check your earlier explanation against my attached material and explain any differences.');setPanel(false)}}>Report or check with source</button>
                       {m.model && <button onClick={() => setModel(m.model)}>Open 3D</button>}
                       {m.interactive && (
                         <button onClick={() => setLab(m.interactive)}>Open Interactive Lab</button>
@@ -700,6 +706,7 @@ export default function Mentor() {
             )}
           </div>
         </div>
+        {review!==null&&<small role="status">Checking answer {Math.ceil(review/2)}. Attach a textbook, teacher’s notes or reference image, then send. <button type="button" onClick={()=>{checkAnswer(null);setDraft('')}}>Cancel check</button></small>}
         {lesson.documents.length > 0 && <small>{lesson.documents.map((d) => d.name).join(', ')}</small>}
       </footer>
       {model && (

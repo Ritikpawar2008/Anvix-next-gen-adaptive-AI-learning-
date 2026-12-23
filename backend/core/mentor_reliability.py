@@ -495,7 +495,10 @@ async def recover_candidates(
                         continue
 
                 # Reserve attempt capacity for an alternate candidate when available.
-                candidate_limit = min(2, remaining_budget) if (has_later and remaining_budget >= 2) else remaining_budget
+                # Reserve capacity for distinct verified alternatives before repeating
+                # a failing fallback. With four attempts and three models this is 2/1/1.
+                reserve = len(candidates) - index - 1 if index > 0 else 0
+                candidate_limit = min(2, max(1, remaining_budget - reserve)) if has_later else remaining_budget
                 switched = False
 
                 for local_attempt in range(1, candidate_limit + 1):

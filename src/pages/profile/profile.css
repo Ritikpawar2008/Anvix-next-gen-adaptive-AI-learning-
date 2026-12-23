@@ -38,6 +38,11 @@
   color: var(--text-secondary);
   font-size: 12px;
 }
+.ps-summary .ps-identity small{color:inherit;display:block;opacity:.88;margin-top:4px}
+.ps-quick{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:10px;margin:0 0 22px}
+.ps .ps-quick button{justify-content:flex-start;text-align:left;gap:14px;padding:14px 18px;border-radius:16px;background:var(--accent-cyan-subtle)}
+.ps .ps-quick small{display:block;font-size:12px;color:var(--text-secondary);font-weight:500}
+.ps .ps-quick svg{flex-shrink:0}
 .ps-summary {
   background:
     radial-gradient(circle at 95% 175%, var(--accent-cyan-glow), transparent 34%), var(--bg-dark);

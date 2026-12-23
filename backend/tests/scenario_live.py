@@ -6,10 +6,20 @@ from tests.guided_live import main, check
 
 
 async def run(c):
+    # Only enable the app's sanitised status records in this disposable run.
+    import logging
+
+    logger = logging.getLogger("anvix.mentor.recovery")
+    logger.handlers = [logging.StreamHandler()]
+    logger.propagate = False
+    logging.getLogger().setLevel(logging.CRITICAL)
+    logging.disable(logging.NOTSET)
     c.base_url = "http://testserver/api/v1/simulation/"
 
     async def post(path, **payload):
         r = await c.post(path, json=payload)
+        if not r.is_success and isinstance(r.json().get("detail"), str):
+            print("Scenario issue", r.json()["detail"][:120], flush=True)
         check(
             r.is_success,
             f"{path.split('/')[-1] if '/' in path else path} {r.status_code}",
@@ -27,9 +37,12 @@ async def run(c):
         **config,
         topic=pitch["situation"],
         role=pitch["role"],
-        layout=pitch["layout"],
+        layout="Business",
         rounds=2,
         request_id=str(uuid4()),
+    )
+    assert (
+        row["environment"]["layout"] == "Business" and row["environment"]["indicators"]
     )
     path = "runs/" + row["id"]
     for action in ("pause", "resume"):

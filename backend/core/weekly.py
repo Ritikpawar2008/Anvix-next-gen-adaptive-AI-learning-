@@ -131,6 +131,11 @@ class Objective(Task):
     options: list[Option] = Field(min_length=3, max_length=5)
 
 
+class Application(Task):
+    numeric_value: float | None = Field(default=None, allow_inf_nan=False)
+    tolerance: float = Field(default=0, ge=0, allow_inf_nan=False)
+
+
 class Item(StoredQuestion):
     source_index: int
 
@@ -139,7 +144,7 @@ class Test(Strict):
     single_choice: Objective
     objective: Objective
     short_answer: Task
-    applied_reasoning: Task
+    applied_reasoning: Application
 
     @property
     def questions(self):
@@ -189,6 +194,12 @@ def validate(test, lessons):
         ):
             raise HTTPException(
                 502, "Invalid multiple-select answer key. Please retry."
+            )
+        if q.numeric_value is not None and q.tolerance > max(
+            0.000001, abs(q.numeric_value) * 0.02
+        ):
+            raise HTTPException(
+                502, "Review the numerical tolerance. Retry generation."
             )
         seen.add(prompt)
     if not any(q.options for q in test.questions) or all(
@@ -245,6 +256,7 @@ async def create(db, week, provider):
         Copy the source_index of the specific lesson supporting each question. Use zero for a single lesson.
         single_choice and objective MUST have four options each. short_answer and applied_reasoning MUST have empty options arrays. Mix recall, short explanation, reasoning or application as context permits.
         single_choice must have exactly one true choice. For objective use two true and two false options when appropriate. Set each option's correct boolean.
+        When the lessons support calculation, make applied_reasoning a numerical problem. Specify units and requested precision in prompt. Set numeric_value to the private answer in those units, tolerance to the allowed absolute rounding error (at most two percent). Otherwise omit both fields and request a descriptive scenario solution.
         Each task needs a private explanation and marking criteria. Never include solutions in prompts.""",
         payload,
     )
@@ -266,6 +278,8 @@ async def create(db, week, provider):
             "prompt": q.prompt,
             "options": q.options,
             "multiple": bool(q.correct_indices),
+            "numeric": q.numeric_value is not None,
+            "tolerance": q.tolerance,
         }
         for q in test.questions
     ]

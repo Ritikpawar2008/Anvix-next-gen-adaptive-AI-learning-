@@ -1,7 +1,7 @@
 """Engine 03: revisioned interactive scenarios and shared activity history."""
 
 from typing import Literal, get_args
-from uuid import UUID
+from uuid import UUID, uuid5, NAMESPACE_URL
 
 from core.gemini import get_gemini_provider
 from core.learning_profile import Level
@@ -53,6 +53,49 @@ async def suggestions(
 ):
     async with chat_in_flight.acquire((db.uid, "suggestions")):
         return await suggest(db, body, provider)
+
+
+@router.post("/scheduled")
+async def scheduled(db=Depends(store), provider=Depends(get_gemini_provider)):
+    """Create once per completed cycle, on first launch. Never spend model quota for idle users."""
+    from core.planner import plan
+
+    async with chat_in_flight.acquire((db.uid, "scheduled")):
+        _, learning, settings = await read(db)
+        domains = learning["domains"]
+        if not domains:
+            raise HTTPException(422, "Choose a learning domain in your profile first.")
+        timeline = await plan(db)
+        previous = await db.rows(
+            "simulation_runs",
+            params={
+                "scenario_type": "eq.simulation",
+                "scenario_data->>lab": "eq.1",
+                "select": "id,status,title,completed_at",
+                "order": "completed_at.desc.nullslast",
+                "limit": 50,
+            },
+        )
+        finished = [r for r in previous if r["status"] == "completed"]
+        anchor = finished[0]["id"] if finished else "first"
+        key = uuid5(NAMESPACE_URL, f"anvix/scheduled/{db.uid}/{anchor}")
+        existing = await find(db, key, "simulation")
+        if existing:
+            return public(existing)
+        if timeline["simulation"] > timeline["day"]:
+            raise HTTPException(409, "Your next scheduled activity is not due yet.")
+        domain = domains[len(finished) % len(domains)]
+        level = default_level(learning, settings, domain)
+        targets = [
+            t for t in timeline["weak"] if t["subject"].casefold() == domain.casefold()
+        ]
+        topic = targets[0]["topic"] if targets else domain
+        setup = Scenario(
+            domain=domain, topic=topic[:180], level=level, request_id=key, rounds=3
+        )
+        return public(
+            await build(db, setup, provider, avoid=[r["title"] for r in finished[:6]])
+        )
 
 
 @router.post("/runs")

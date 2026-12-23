@@ -16,7 +16,7 @@ function assign(api, week) {
   return jobs.get(week);
 }
 
-export function Schedule({ compact = false }) {
+export function Schedule({ compact = false, initial }) {
   const { api } = useLearning() || {};
   const [weeks, set] = useState([]),
     [error, warn] = useState(''),
@@ -28,7 +28,7 @@ export function Schedule({ compact = false }) {
     let closed = false;
     const timer = setTimeout(async () => {
       try {
-        const entries = await api('/evaluator/weekly');
+        const entries = initial ?? await api('/evaluator/weekly');
         if (closed) return;
         set(entries);
         ready(true);
@@ -49,7 +49,7 @@ export function Schedule({ compact = false }) {
       closed = true;
       clearTimeout(timer);
     };
-  }, [api, attempt]);
+  }, [api, attempt, initial]);
   const due = weeks.filter((w) => !['completed', 'collecting'].includes(w.state));
   if (compact && !due.length && !error) return null;
   return (

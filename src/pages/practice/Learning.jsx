@@ -68,6 +68,15 @@ export default function Learning() {
         onboarding: Boolean(prompt),
         api,
         settings,
+        complete: async (id, day) => {
+          const result = await api('/twin/plan/complete', 'POST', {
+            id,
+            day,
+            version: settings.version,
+          });
+          set(result.settings);
+          return result;
+        },
         photo: photoKey && picture?.key === photoKey ? picture.url : null,
         photoError: photoKey && picture?.key === photoKey && picture.error,
         retryPhoto: () => reloadPhoto((x) => x + 1),
@@ -144,6 +153,8 @@ function Choices({ title, options, values, set }) {
 }
 export function LearningForm({ onboarding, onDirty }) {
   const { profile, settings, save } = useLearning();
+  const [defaults, setDefaults] = useState(settings.teaching);
+  const [stage, setStage] = useState(settings.personal.education_level);
   const [education, setEducation] = useState(settings.education);
   function changeEducation(domain, key, value) {
     onDirty?.(true);
@@ -170,6 +181,7 @@ export function LearningForm({ onboarding, onDirty }) {
     try {
       const { domains, goals, level, details } = fields;
       await save({
+        ...(onboarding ? { teaching: defaults, education_level: stage } : {}),
         learning: {
           domains,
           goals,
@@ -230,6 +242,50 @@ export function LearningForm({ onboarding, onDirty }) {
             ))}
           </select>
         </label>
+        {onboarding && (
+          <div className="lab-grid">
+            <label>
+              Education level
+              <input maxLength={100} value={stage} onChange={(e) => setStage(e.target.value)} />
+            </label>
+            <label>
+              Daily study minutes
+              <input
+                type="number"
+                min={10}
+                max={360}
+                value={defaults.daily_minutes}
+                onChange={(e) =>
+                  setDefaults({ ...defaults, daily_minutes: Number(e.target.value) })
+                }
+              />
+            </label>
+            {Object.entries({
+              language: ['English', 'Hindi', 'Hinglish', 'Marathi'],
+              style: [
+                'Simple',
+                'Beginner friendly',
+                'Step by step',
+                'Practical',
+                'Exam focused',
+                'Detailed',
+                'Advanced',
+              ],
+            }).map(([field, choices]) => (
+              <label key={field}>
+                {field === 'style' ? 'Explanation style' : 'Teaching language'}
+                <select
+                  value={defaults[field]}
+                  onChange={(e) => setDefaults({ ...defaults, [field]: e.target.value })}
+                >
+                  {choices.map((x) => (
+                    <option key={x}>{x}</option>
+                  ))}
+                </select>
+              </label>
+            ))}
+          </div>
+        )}
         {!onboarding && fields.domains.length > 1 && (
           <label>
             Main learning domain
@@ -257,8 +313,8 @@ export function LearningForm({ onboarding, onDirty }) {
                 onChange={(e) => update({ details: { ...fields.details, [d]: e.target.value } })}
               />
             </label>
-            {!onboarding && (
-              <details>
+            {
+              <details open={onboarding || undefined}>
                 <summary>Education &amp; preparation · {d}</summary>
                 <div className="ps-grid">
                   <label>
@@ -299,7 +355,7 @@ export function LearningForm({ onboarding, onDirty }) {
                   ))}
                 </div>
               </details>
-            )}
+            }
           </div>
         ))}
         <div className="lab-row">

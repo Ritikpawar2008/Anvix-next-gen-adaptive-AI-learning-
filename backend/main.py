@@ -18,6 +18,7 @@ from routers import (  # noqa: E402
     evaluator,
     health,
     learning_twin,
+    reminders,
     mentor,
     simulation,
     smart_notes,
@@ -47,6 +48,7 @@ def create_app() -> FastAPI:
     app.include_router(auth.router)
     app.include_router(dashboard.router)
     app.include_router(learning_twin.router)
+    app.include_router(reminders.router)
     app.include_router(mentor.router)
     app.include_router(smart_notes.router)
     app.include_router(simulation.router)
